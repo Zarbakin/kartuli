@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2b2338">
+<title>Грузинчики — пиксельное приключение</title>
+<style>
+:root{
+  --ink:#2b2338; --cream:#fff8e8; --paper:#fffdf5; --peach:#ffb38a;
+  --mint:#b9e8c7; --gold:#ffd166; --blue:#8bd3e6; --pink:#ff9fb2;
+  --purple:#6b4c9a; --green:#6dbb7a; --red:#ef6a6a;
+  --shadow:0 6px 0 var(--ink);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; min-height:100%;}
+body{
+  font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,209,102,.45) 0 90px, transparent 91px),
+    radial-gradient(circle at 88% 9%, rgba(139,211,230,.5) 0 70px, transparent 71px),
+    radial-gradient(circle at 80% 78%, rgba(255,159,178,.32) 0 110px, transparent 111px),
+    linear-gradient(135deg,#fdf1d4 0%,#f5e7ff 52%,#dff5ea 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{font:inherit; cursor:pointer; color:var(--ink);}
+button:focus-visible{outline:4px solid #5aa7ff; outline-offset:3px;}
+.hidden{display:none !important;}
+.screen{min-height:100vh;}
+.wrap{max-width:1180px; margin:0 auto; padding:18px;}
+.pixel-box{
+  border:4px solid var(--ink);
+  box-shadow:var(--shadow);
+  border-radius:10px;
+  background:var(--paper);
+}
+.btn{
+  border:4px solid var(--ink);
+  background:var(--gold);
+  padding:12px 18px;
+  border-radius:8px;
+  box-shadow:0 5px 0 var(--ink);
+  font-weight:900;
+  letter-spacing:.3px;
+  transition:transform .08s, box-shadow .08s, filter .15s;
+}
+.btn:hover{filter:brightness(1.04);}
+.btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink);}
+.btn.primary{background:var(--mint);}
+.btn.pink{background:var(--pink);}
+.btn.blue{background:var(--blue);}
+.btn.ghost{background:var(--paper);}
+.btn:disabled{opacity:.5; cursor:not-allowed; filter:grayscale(.3);}
+.btn.small{padding:8px 12px; font-size:.9rem; border-width:3px; box-shadow:0 4px 0 var(--ink);}
+
+/* START */
+.start-head{text-align:center; padding:28px 10px 12px;}
+.logo{
+  display:inline-block; transform:rotate(-2deg);
+  background:var(--ink); color:var(--cream);
+  border:4px solid var(--ink); border-radius:10px;
+  box-shadow:0 7px 0 #ff8f7a;
+  padding:13px 24px 10px;
+  font-size:clamp(1.65rem,5vw,3rem); font-weight:900; letter-spacing:2px;
+  text-shadow:3px 3px 0 #6b4c9a;
+}
+.logo span{color:var(--gold);}
+.tagline{font-weight:800; margin:20px auto 0; max-width:620px; line-height:1.45; font-size:1.05rem;}
+.mini-flag{display:inline-block; background:linear-gradient(#fff 0 48%, #fff 52% 100%); border:3px solid var(--ink); padding:2px 2px 0; border-radius:4px; vertical-align:middle;}
+.mini-flag:before{content:""; display:block; width:20px; height:14px; background:
+  linear-gradient(90deg,transparent 42%, #e63946 42% 58%, transparent 58%),
+  linear-gradient(transparent 38%, #e63946 38% 62%, transparent 62%), #fff;}
+.char-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:26px 0 18px;}
+.char-card{
+  background:var(--paper); border:4px solid var(--ink); border-radius:10px;
+  box-shadow:0 6px 0 var(--ink); padding:10px 8px 12px; text-align:center;
+  transition:transform .12s, box-shadow .12s;
+  position:relative; overflow:hidden;
+}
+.char-card:hover{transform:translateY(-5px); box-shadow:0 11px 0 var(--ink);}
+.char-card.selected{background:#fff0b8; box-shadow:0 6px 0 #ef6a6a; transform:translateY(-5px);}
+.char-card canvas{width:100%; max-width:116px; height:auto; image-rendering:pixelated; display:block; margin:0 auto 3px;}
+.char-card h3{font-size:.98rem; margin:2px 0 3px;}
+.char-card p{font-size:.72rem; margin:0; opacity:.72; line-height:1.25; min-height:2.4em;}
+.type-pill{display:inline-block; font-size:.62rem; font-weight:900; padding:3px 6px; border:2px solid var(--ink); border-radius:20px; background:var(--blue); margin-top:6px;}
+.start-actions{display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:18px 0 40px;}
+.howto{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:10px auto 36px; max-width:850px;}
+.howto div{background:rgba(255,255,255,.76); border:3px dashed #7b678f; border-radius:8px; padding:12px; font-weight:700; font-size:.88rem; line-height:1.35;}
+.howto b{color:#7a3d8f;}
+
+/* GAME HEADER */
+.topbar{background:var(--ink); color:var(--cream); border-bottom:5px solid #1e1828; padding:10px 16px; position:sticky; top:0; z-index:20;}
+.topbar-inner{max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:11px; flex-wrap:wrap;}
+.mini-logo{font-weight:900; font-size:1.05rem; color:var(--gold); letter-spacing:1px; margin-right:auto;}
+.stat{
+  display:flex; align-items:center; gap:6px; background:#413653; border:2px solid #6f5d86;
+  border-radius:30px; padding:5px 11px; font-weight:900; font-size:.9rem; white-space:nowrap;
+}
+.coin-dot{width:18px; height:18px; border-radius:50%; background:var(--gold); border:2px solid #a8781f; display:inline-block; box-shadow:inset -2px -2px 0 #d89e31;}
+.joy-mini{width:86px; height:13px; background:#241b31; border:2px solid #6f5d86; border-radius:10px; overflow:hidden;}
+.joy-mini i{display:block; height:100%; width:50%; background:linear-gradient(90deg,#ff9fb2,#ffd166); transition:width .35s;}
+.icon-btn{background:#413653; border:2px solid #6f5d86; color:#fff; border-radius:8px; width:37px; height:34px; font-size:1rem; cursor:pointer;}
+.icon-btn:hover{background:#55446b;}
+
+.game-layout{max-width:1180px; margin:0 auto; padding:18px; display:grid; grid-template-columns:minmax(0,1fr) 306px; gap:18px; align-items:start;}
+.room-shell{min-width:0;}
+.room{
+  position:relative; height:clamp(440px,60vh,620px);
+  border:7px solid var(--ink); border-radius:12px; overflow:hidden;
+  box-shadow:0 9px 0 var(--ink);
+  background:var(--wall,#eacb9c);
+  transition:background .5s;
+  isolation:isolate;
+}
+.house-box{--wall:repeating-linear-gradient(0deg,#d6a46b 0 22px,#c99457 22px 26px); --floor:#a97442;}
+.house-cozy{--wall:repeating-linear-gradient(90deg,#f8d7d9 0 30px,#ffe7e3 30px 60px); --floor:#b87d4a;}
+.house-tree{--wall:linear-gradient(#bfe4ba,#8dc79a 70%); --floor:#9b6a3b;}
+.house-villa{--wall:linear-gradient(135deg,#ded0ff,#b7a5ed 65%,#a18adc); --floor:#624b85;}
+.room:before{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
+  background:radial-gradient(ellipse at 50% 15%, rgba(255,255,255,.38), transparent 55%);
+}
+.floor{
+  position:absolute; left:0; right:0; bottom:0; height:33%; z-index:0;
+  background:var(--floor);
+  border-top:4px solid rgba(43,35,56,.45);
+  box-shadow:inset 0 10px 18px rgba(0,0,0,.13);
+}
+.floor:after{
+  content:""; position:absolute; inset:0; opacity:.26;
+  background:repeating-linear-gradient(90deg,transparent 0 48px,rgba(43,35,56,.55) 48px 51px);
+}
+.house-cozy .room-window, .house-villa .room-window{
+  content:""; position:absolute; left:8%; top:12%; width:26%; height:25%;
+  border:5px solid var(--ink); background:linear-gradient(#9fe2f2,#dff8ff);
+  box-shadow:inset 0 0 0 5px #fff4cd; border-radius:4px; z-index:0;
+}
+.house-cozy .room-window:before, .house-villa .room-window:before{
+  content:""; position:absolute; left:48%; top:0; bottom:0; width:4px; background:var(--ink);
+}
+.house-cozy .room-window:after, .house-villa .room-window:after{
+  content:""; position:absolute; left:0; right:0; top:48%; height:4px; background:var(--ink);
+}
+.house-tree .room-window{display:none;}
+.house-box .room-window{display:none;}
+.box-flap{
+  position:absolute; z-index:0; top:-2px; width:50%; height:45px;
+  border:4px solid var(--ink); background:#c08b53;
+}
+.box-flap.left{left:-4px; transform:rotate(-8deg); transform-origin:left top; border-radius:0 0 10px 0;}
+.box-flap.right{right:-4px; transform:rotate(8deg); transform-origin:right top; border-radius:0 0 0 10px;}
+.house-cozy .box-flap,.house-tree .box-flap,.house-villa .box-flap{display:none;}
+.house-label{
+  position:absolute; left:13px; top:12px; z-index:6;
+  background:rgba(43,35,56,.88); color:#fff; padding:5px 10px;
+  border-radius:6px; font-weight:900; font-size:.73rem; letter-spacing:.3px;
+}
+.room-items{position:absolute; inset:0; z-index:2; pointer-events:none;}
+.room-item{
+  position:absolute; transform:translate(-50%,-50%);
+  line-height:1; filter:drop-shadow(3px 5px 0 rgba(43,35,56,.18));
+  transition:transform .25s;
+  animation:itemPop .35s ease-out;
+}
+@keyframes itemPop{from{transform:translate(-50%,-50%) scale(0) rotate(-10deg);}to{transform:translate(-50%,-50%) scale(1) rotate(0);}}
+.room-item:hover{transform:translate(-50%,-54%) scale(1.07);}
+
+.pet-wrap{
+  position:absolute; left:40%; top:56%; width:150px; height:166px;
+  z-index:5; transform:translate(-50%,-50%); transition:left 2s ease-in-out, top 2s ease-in-out;
+  cursor:pointer; user-select:none;
+}
+#petCanvas{width:150px; height:150px; image-rendering:pixelated; display:block; filter:drop-shadow(0 5px 0 rgba(43,35,56,.22)); transition:transform .15s;}
+.pet-wrap.jump #petCanvas{animation:hop .55s ease-in-out;}
+@keyframes hop{0%,100%{transform:translateY(0) scaleY(1);}35%{transform:translateY(-27px) scaleY(1.04);}65%{transform:translateY(-7px) scaleY(.97);}}
+.pet-wrap.walk #petCanvas{animation:bob .42s steps(2) infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.speech{
+  position:absolute; left:50%; bottom:140px; transform:translateX(-50%);
+  width:max-content; max-width:230px; background:#fff; border:3px solid var(--ink);
+  border-radius:9px; padding:7px 10px; font-size:.78rem; font-weight:900; line-height:1.3;
+  box-shadow:3px 4px 0 rgba(43,35,56,.4); text-align:center; z-index:10;
+}
+.speech:after{content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); border:7px solid transparent; border-top-color:var(--ink);}
+.speech:before{content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#fff; z-index:1;}
+.mood-badge{
+  position:absolute; right:-7px; top:4px; width:30px; height:30px; border:3px solid var(--ink);
+  border-radius:50%; background:#fff; display:grid; place-items:center; font-size:1rem;
+}
+.zzz{
+  position:absolute; left:calc(50% + 32px); bottom:138px; z-index:9; font-weight:900;
+  color:#5d4d78; text-shadow:2px 2px 0 #fff; animation:zz 1.8s infinite; font-size:1.1rem;
+}
+@keyframes zz{0%{opacity:0; transform:translate(0,10px) rotate(-8deg);}30%{opacity:1;}100%{opacity:0; transform:translate(17px,-20px) rotate(8deg);}}
+.heart-pop{position:absolute; z-index:11; font-size:1.4rem; pointer-events:none; animation:heartUp 1s ease-out forwards;}
+@keyframes heartUp{0%{opacity:0; transform:translate(-50%,0) scale(.5);}20%{opacity:1;}100%{opacity:0; transform:translate(-50%,-70px) scale(1.25);}}
+.room-actions{display:flex; gap:11px; margin-top:15px; flex-wrap:wrap;}
+.room-actions .btn{flex:1; min-width:145px; font-size:1.02rem;}
+.quest-note{
+  margin-top:12px; background:rgba(255,255,255,.75); border:3px dashed #7b678f;
+  border-radius:8px; padding:10px 13px; font-size:.8rem; font-weight:700; line-height:1.35;
+}
+
+.side{display:flex; flex-direction:column; gap:14px;}
+.card{background:var(--paper); border:4px solid var(--ink); border-radius:10px; box-shadow:0 6px 0 var(--ink); padding:14px;}
+.pet-card{text-align:center; background:linear-gradient(#fffdf5,#fff0d4);}
+.pet-card canvas{width:128px; height:128px; image-rendering:pixelated; margin:-4px auto -4px; display:block;}
+.pet-card h2{margin:2px 0 2px; font-size:1.25rem;}
+.pet-card .sub{font-size:.72rem; opacity:.72; font-weight:800;}
+.meter-label{display:flex; justify-content:space-between; font-size:.71rem; font-weight:900; margin:10px 0 4px;}
+.meter{height:17px; background:#e8dcc8; border:3px solid var(--ink); border-radius:12px; overflow:hidden;}
+.meter i{display:block; height:100%; background:linear-gradient(90deg,#ff9fb2,#ffd166,#8ee0a2); transition:width .3s;}
+.progress-big{font-size:1.55rem; font-weight:900; line-height:1;}
+.progress-sub{font-size:.7rem; opacity:.7; font-weight:800;}
+.mini-stats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+.mini-stat{background:#f5ead7; border:2px solid #d6c2a4; border-radius:7px; padding:7px 5px; text-align:center;}
+.mini-stat b{display:block; font-size:1rem;}
+.mini-stat span{font-size:.62rem; font-weight:900; opacity:.65; text-transform:uppercase; letter-spacing:.5px;}
+.daily{font-size:.78rem; line-height:1.4; font-weight:700;}
+
+/* MODALS */
+.modal{position:fixed; inset:0; z-index:100; background:rgba(30,24,40,.64); display:flex; align-items:center; justify-content:center; padding:14px; backdrop-filter:blur(3px);}
+.modal-inner{width:min(760px,100%); max-height:92vh; overflow:auto; background:var(--paper); border:5px solid var(--ink); border-radius:13px; box-shadow:0 12px 0 rgba(0,0,0,.35); padding:18px;}
+.modal-head{display:flex; align-items:center; gap:10px; margin-bottom:13px;}
+.modal-head h2{margin:0; font-size:1.3rem; margin-right:auto;}
+.close-btn{width:38px; height:38px; border:3px solid var(--ink); background:var(--pink); border-radius:7px; font-weight:900; font-size:1.2rem; box-shadow:0 3px 0 var(--ink);}
+.close-btn:active{transform:translateY(3px); box-shadow:none;}
+
+/* LESSON MAP */
+.lesson-grid{display:grid; grid-template-columns:repeat(10,1fr); gap:7px;}
+.lesson-cell{
+  aspect-ratio:1; border:3px solid var(--ink); border-radius:6px; background:#efe5d4;
+  display:grid; place-items:center; font-size:.67rem; font-weight:900; cursor:pointer;
+  box-shadow:0 3px 0 var(--ink); transition:transform .08s;
+}
+.lesson-cell:hover{transform:translateY(-2px);}
+.lesson-cell.done{background:var(--mint);}
+.lesson-cell.next{background:var(--gold); animation:pulse 1.3s infinite;}
+.lesson-cell.locked{background:#d8d1c7; color:#8d8480; cursor:not-allowed; box-shadow:0 2px 0 #aaa;}
+@keyframes pulse{50%{filter:brightness(1.12);}}
+.map-note{font-size:.76rem; font-weight:700; margin:12px 0 0; opacity:.78; line-height:1.4;}
+
+/* QUIZ */
+.quiz-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+.quiz-title{font-weight:900; font-size:1rem;}
+.dots{display:flex; gap:5px;}
+.dot{width:12px; height:12px; border:2px solid var(--ink); border-radius:50%; background:#e6dbc8;}
+.dot.ok{background:var(--green);}
+.dot.bad{background:var(--red);}
+.q-card{background:#fff; border:3px solid var(--ink); border-radius:10px; padding:18px 15px; text-align:center; box-shadow:0 5px 0 #e1d2ba;}
+.q-word{font-size:clamp(1.4rem,4vw,2rem); font-weight:900; margin:2px 0 5px; line-height:1.25;}
+.q-prompt{font-size:.76rem; font-weight:900; text-transform:uppercase; letter-spacing:.7px; opacity:.6;}
+.speak-btn{border:2px solid var(--ink); background:var(--blue); border-radius:30px; padding:4px 10px; font-size:.72rem; font-weight:900; margin-top:6px;}
+.options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+.option{
+  border:3px solid var(--ink); background:#fbefd9; border-radius:8px; padding:12px 8px;
+  min-height:54px; font-weight:900; font-size:.9rem; box-shadow:0 4px 0 var(--ink);
+  transition:transform .08s, background .15s;
+}
+.option:hover{background:#fff3c9;}
+.option:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink);}
+.option.correct{background:#b7edc3 !important;}
+.option.wrong{background:#ffc1c1 !important;}
+.option:disabled{cursor:default;}
+.feedback{min-height:36px; margin-top:11px; text-align:center; font-weight:900; font-size:.95rem;}
+.feedback.good{color:#1d7c42;}
+.feedback.bad{color:#b23131;}
+.quiz-footer{display:flex; justify-content:flex-end; margin-top:8px;}
+.quiz-done{text-align:center; padding:13px 4px 4px;}
+.quiz-done .big-emoji{font-size:3.5rem; margin-bottom:5px;}
+.quiz-done h2{margin:0 0 6px; font-size:1.6rem;}
+.reward{display:inline-flex; align-items:center; gap:7px; background:#fff0b8; border:3px solid var(--ink); border-radius:30px; padding:7px 14px; font-weight:900; margin:8px 0 13px;}
+
+/* SHOP */
+.shop-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+.tab-btn{border:2px solid var(--ink); background:#eee2cc; border-radius:30px; padding:5px 10px; font-size:.72rem; font-weight:900; box-shadow:0 2px 0 var(--ink);}
+.tab-btn.active{background:var(--gold);}
+.shop-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:9px;}
+.shop-item{border:3px solid var(--ink); background:#fff9ec; border-radius:8px; padding:8px; display:flex; flex-direction:column; align-items:center; text-align:center; box-shadow:0 4px 0 var(--ink);}
+.shop-item .ico{font-size:2.25rem; line-height:1; margin:2px 0 5px; filter:drop-shadow(2px 3px 0 rgba(43,35,56,.16));}
+.shop-item h4{font-size:.79rem; margin:0 0 2px; line-height:1.2;}
+.shop-item p{font-size:.61rem; margin:0 0 6px; opacity:.7; line-height:1.25; min-height:2.3em;}
+.price{margin-top:auto; font-weight:900; font-size:.8rem; background:#fff0b8; border:2px solid var(--ink); padding:2px 8px; border-radius:20px; margin-bottom:6px;}
+.shop-item .btn{width:100%; padding:6px 4px; font-size:.7rem; border-width:2px; box-shadow:0 3px 0 var(--ink);}
+.shop-coins{font-weight:900; font-size:.84rem; background:#f3e4c4; padding:5px 9px; border-radius:20px; border:2px solid var(--ink); margin-left:auto; white-space:nowrap;}
+
+/* TOAST */
+#toast{
+  position:fixed; left:50%; bottom:24px; transform:translate(-50%,25px);
+  background:var(--ink); color:#fff; border:3px solid #fff; border-radius:9px;
+  padding:10px 17px; font-weight:900; font-size:.86rem; opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; z-index:200; box-shadow:0 5px 0 rgba(0,0,0,.25);
+  max-width:90vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%,0);}
+
+
+.q-translit{margin-top:5px; font-size:1rem; font-weight:900; color:#7a3d8f; letter-spacing:.7px; min-height:1.25em;}
+.option .ka-opt{display:block; font-size:.94rem; line-height:1.3;}
+.option .opt-tr{display:block; font-size:.72rem; color:#7a3d8f; margin-top:3px; font-weight:900;}
+.option.correct .opt-tr{color:#145c31;}
+.option.translit-option{background:#f4eaff;}
+.option.translit-option:hover{background:#eadcff;}
+.room-item.react{animation:itemReact .9s ease-in-out;}
+@keyframes itemReact{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(0);}30%{transform:translate(-50%,-66%) scale(1.25) rotate(-9deg);}60%{transform:translate(-50%,-54%) scale(.94) rotate(7deg);}}
+.room-item.fly{animation:itemFly .85s ease-in-out;}
+@keyframes itemFly{0%,100%{transform:translate(-50%,-50%) scale(1);}45%{transform:translate(-50%,-130%) scale(1.35) rotate(28deg);}}
+.worn-item{position:absolute; right:-2px; top:20px; z-index:9; font-size:2.2rem; filter:drop-shadow(2px 3px 0 rgba(43,35,56,.25)); animation:itemPop .35s ease-out;}
+.note-pop{position:absolute; z-index:11; font-size:1.3rem; pointer-events:none; animation:noteUp 1.2s ease-out forwards;}
+@keyframes noteUp{0%{opacity:0; transform:translate(-50%,0) scale(.5);}25%{opacity:1;}100%{opacity:0; transform:translate(-50%,-75px) scale(1.2) rotate(16deg);}}
+@media (max-width:900px){
+  .game-layout{grid-template-columns:1fr; padding:12px;}
+  .side{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .pet-card{grid-row:span 2;}
+}
+@media (max-width:680px){
+  .wrap{padding:10px;}
+  .char-grid{grid-template-columns:repeat(3,1fr);}
+  .char-card:nth-child(4),.char-card:nth-child(5){grid-column:span 1;}
+  .howto{grid-template-columns:1fr;}
+  .topbar{padding:8px 10px;}
+  .mini-logo{font-size:.92rem;}
+  .stat{font-size:.75rem; padding:4px 7px;}
+  .joy-mini{width:52px;}
+  .room{height:460px;}
+  .lesson-grid{grid-template-columns:repeat(5,1fr);}
+  .options{grid-template-columns:1fr;}
+  .side{grid-template-columns:1fr;}
+  .pet-card{grid-row:auto;}
+  .modal-inner{padding:13px;}
+  .room-actions .btn{font-size:.9rem; min-width:120px;}
+  .pet-wrap{width:124px; height:140px;}
+  #petCanvas{width:124px; height:124px;}
+  .speech{bottom:116px; max-width:190px; font-size:.72rem;}
+}
+@media (max-width:420px){
+  .char-grid{grid-template-columns:repeat(2,1fr);}
+  .char-card:nth-child(5){grid-column:span 2; max-width:180px; justify-self:center; width:100%;}
+  .topbar-inner{gap:7px;}
+  .stat.coins-stat{order:-1;}
+}
+
+/* Responsive learning and touch controls */
+button, [role="button"]{touch-action:manipulation;}
+button:disabled{cursor:default;}
+body.modal-open{overflow:hidden;}
+.screen{min-height:100dvh;}
+.wrap,.game-layout{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+.topbar{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+.icon-btn,.close-btn{min-width:44px;min-height:44px;flex-shrink:0;}
+.pet-wrap{width:var(--pet-size,150px);height:calc(var(--pet-size,150px) + 16px);}
+#petCanvas{width:100%;height:auto;}
+.speech{bottom:calc(var(--pet-size,150px) - 8px);max-width:min(220px,70vw);overflow-wrap:anywhere;}
+.room{container-type:inline-size;}
+.room-item{pointer-events:auto;background:transparent;border:0;padding:0;min-width:44px;min-height:44px;}
+.room-item:active{transform:translate(-50%,-50%) scale(.94);}
+.modal{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overscroll-behavior:contain;}
+.modal-inner{max-height:calc(100dvh - 40px);overscroll-behavior:contain;scrollbar-gutter:stable;}
+.modal-head{align-items:center;}
+.modal-head h2{min-width:0;overflow-wrap:anywhere;}
+.lesson-map-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff0b8;padding:12px;border:3px solid var(--ink);border-radius:8px;margin-bottom:16px;}
+.lesson-map-intro p{margin:0;font-size:.85rem;font-weight:800;line-height:1.35;}
+#lessonGrid{display:flex;flex-direction:column;gap:14px;}
+.lesson-group h3{margin:0 0 7px;font-size:.89rem;display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.lesson-group h3 span{font-size:.72rem;color:#6b4c9a;}
+.lesson-group-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;}
+.lesson-cell{min-height:44px;min-width:0;aspect-ratio:auto;font-size:.81rem;padding:4px;}
+.lesson-cell .cell-mark{font-size:.68rem;line-height:1;}
+.lesson-cell.locked:disabled{opacity:1;}
+.lesson-stage{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.stage-label{font-size:.8rem;font-weight:900;color:#6b4c9a;}
+.map-back{border:0;background:none;color:#6b4c9a;font-weight:900;min-height:44px;padding:4px 8px;}
+.intro-heading{font-size:clamp(1.3rem,4vw,1.8rem);margin:2px 0 6px;line-height:1.2;}
+.intro-desc{font-size:.94rem;margin:0 0 14px;line-height:1.45;}
+.study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.study-card{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:16px 10px;text-align:center;box-shadow:0 4px 0 #e1d2ba;min-width:0;}
+.study-card .study-icon{font-size:2rem;line-height:1.15;display:block;margin-bottom:8px;}
+.study-card .study-ru{font-size:1rem;font-weight:800;line-height:1.2;}
+.study-card .study-tr{font-size:clamp(1.12rem,4vw,1.65rem);font-weight:900;line-height:1.25;color:#6b4c9a;margin:5px 0;overflow-wrap:anywhere;}
+.study-card .study-ka{font-size:.95rem;color:#5a5364;overflow-wrap:anywhere;}
+.speak-btn{min-height:44px;font-size:.82rem;padding:6px 12px;}
+.study-footer{margin-top:19px;display:grid;gap:9px;}
+.study-footer .btn,.quiz-footer .btn{min-height:48px;}
+.study-note{font-size:.75rem;color:#6b4c9a;margin:0;line-height:1.35;}
+.quiz-top{gap:7px;}
+.quiz-title{font-size:.85rem;}
+.quiz-progress{font-size:.78rem;color:#6b4c9a;font-weight:900;}
+.dots{gap:5px;flex-wrap:wrap;}
+.dot{width:15px;height:15px;}
+.dot.current{box-shadow:0 0 0 3px #ffd166;}
+.q-prompt{font-size:.78rem;line-height:1.3;letter-spacing:.35px;}
+.q-word{overflow-wrap:anywhere;}
+.q-translit{font-size:.9rem;letter-spacing:0;line-height:1.35;overflow-wrap:anywhere;}
+.option{min-height:58px;font-size:1.05rem;overflow-wrap:anywhere;line-height:1.3;}
+.option:disabled{opacity:1;}
+.feedback{line-height:1.4;min-height:0;overflow-wrap:anywhere;}
+.feedback:empty{margin-top:0;}
+.quiz-footer{margin-top:12px;}
+.quiz-footer .btn{width:100%;}
+.quiz-done p{line-height:1.45;}
+.quiz-done .btn{min-height:48px;}
+.tab-btn{font-size:.82rem;min-height:44px;padding:7px 12px;}
+.shop-item .btn{font-size:.82rem;min-height:44px;}
+#toast{bottom:calc(20px + env(safe-area-inset-bottom));}
+@media (hover:none){
+  body{background-attachment:scroll;}
+  .char-card:hover{transform:none;box-shadow:0 6px 0 var(--ink);}
+  .char-card.selected{transform:translateY(-3px);box-shadow:0 6px 0 #ef6a6a;}
+  .btn:hover,.lesson-cell:hover{filter:none;transform:none;}
+  .btn:active,.lesson-cell:active{transform:translateY(3px);}
+}
+@media (max-width:900px){
+  .room{height:clamp(330px,49dvh,520px);}
+  .room-actions{position:relative;}
+  .side{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .room-actions .btn{min-height:48px;}
+}
+@media (max-width:680px){
+  .start-head{padding:18px 4px 8px;}
+  .logo{max-width:100%;font-size:clamp(1.15rem,6.1vw,1.8rem);letter-spacing:.5px;padding:10px 12px;}
+  .tagline{font-size:.91rem;margin-top:16px;}
+  .char-grid{gap:9px;margin:17px 0;}
+  .char-card{padding:7px 4px;}
+  .char-card canvas{max-width:92px;}
+  .char-card h3{font-size:.85rem;overflow-wrap:anywhere;}
+  .char-card p{font-size:.69rem;}
+  .start-actions{margin-bottom:20px;}
+  .start-actions .btn{width:100%;}
+  .topbar-inner{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,44px);gap:6px;}
+  .mini-logo{grid-column:1;grid-row:1;margin:0;font-size:.94rem;}
+  #muteBtn{grid-column:2;grid-row:1;}
+  #resetBtn{grid-column:3;grid-row:1;}
+  .stat{grid-row:2;min-height:30px;font-size:.8rem;min-width:0;justify-content:center;}
+  .coins-stat{grid-column:1;order:0!important;justify-self:start;min-width:75px;}
+  .topbar-inner .stat:nth-of-type(3){grid-column:2;}
+  .topbar-inner .stat:nth-of-type(4){grid-column:3;}
+  /* Separate responsive stats row preserves the three full labels. */
+  .topbar-inner{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .mini-logo{grid-column:1/5;}
+  #muteBtn{grid-column:5;justify-self:end;}
+  #resetBtn{grid-column:6;justify-self:end;}
+  .coins-stat{grid-column:1/3;justify-self:stretch;}
+  .topbar-inner .stat:nth-of-type(3){grid-column:3/5;}
+  .topbar-inner .stat:nth-of-type(4){grid-column:5/7;}
+  .joy-mini{width:clamp(23px,9vw,54px);}
+  .game-layout{padding-top:10px;padding-bottom:max(20px,env(safe-area-inset-bottom));gap:14px;}
+  .room{height:clamp(285px,42dvh,440px);border-width:5px;--pet-size:clamp(86px,29vw,124px);}
+  .pet-wrap{height:calc(var(--pet-size) + 12px);}
+  .speech{font-size:.72rem;max-width:min(175px,65vw);}
+  .mood-badge{width:27px;height:27px;}
+  .room-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px;}
+  .room-actions .btn{width:100%;min-width:0;padding:10px 5px;}
+  #lessonBtn{grid-column:1/-1;font-size:1.04rem;}
+  .quest-note{font-size:.75rem;padding:8px 10px;}
+  .side{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .side .card{padding:10px;min-width:0;}
+  .pet-card{grid-row:span 2;}
+  .pet-card canvas{width:82px;height:82px;}
+  .pet-card h2{font-size:1rem;overflow-wrap:anywhere;}
+  .modal{align-items:stretch;justify-content:stretch;background:var(--paper);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);backdrop-filter:none;}
+  .modal-inner{width:100%;max-height:none;min-height:0;overflow:auto;border:0;border-radius:0;box-shadow:none;padding:14px 12px 24px;scrollbar-gutter:auto;}
+  .modal-head{padding-bottom:10px;border-bottom:2px solid #e6dbc8;margin-bottom:12px;}
+  .modal-head h2{font-size:1.18rem;}
+  .lesson-map-intro{flex-direction:column;align-items:stretch;}
+  .lesson-group-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;}
+  .study-grid{gap:9px;}
+  .study-card{padding:12px 7px;}
+  .study-card .speak-btn{width:100%;font-size:.75rem;padding:5px;}
+  .q-card{padding:12px 10px;}
+  .options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;}
+  .option{padding:10px 7px;font-size:1rem;min-height:56px;}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .shop-item p{font-size:.7rem;}
+  .shop-item h4{font-size:.85rem;}
+}
+@media (max-width:360px){
+  .side{grid-template-columns:1fr;}.pet-card{grid-row:auto;}
+  .study-grid{grid-template-columns:1fr;}
+  .study-card .study-icon{display:none;}
+  .options{grid-template-columns:1fr;}
+  .shop-coins{font-size:.72rem;padding:4px;}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .room{height:300px;}
+  .topbar{position:relative;}
+  .modal{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));}
+  .modal-inner{max-height:calc(100dvh - 14px);}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
+
+/* Pixel Market, room decorator and postal mini-game */
+#shopModal .modal-inner{background:#272136;color:#fff4d8;border-color:#171321;border-radius:4px;padding:14px;box-shadow:0 10px 0 #120e1c;}
+#shopModal .modal-head{background:#3d3150;border:3px solid #171321;padding:10px 11px;margin:0 0 0;gap:8px;}
+#shopModal .modal-head h2{color:#ffdc80;letter-spacing:.035em;text-shadow:2px 2px 0 #171321;font-size:clamp(1.05rem,3vw,1.45rem);}
+#shopModal .shop-coins{background:#f8cb6a;color:#322238;border:2px solid #171321;border-radius:3px;box-shadow:inset 0 -3px #be8d44;}
+#shopModal .close-btn{border-radius:3px;background:#d8798b;box-shadow:0 3px #171321;}
+.market-awning{height:20px;margin:0 0 13px;border:3px solid #171321;border-top:0;box-shadow:0 4px #171321;background:repeating-linear-gradient(90deg,#e18475 0 28px,#f9dfad 28px 56px);position:relative;}
+.market-awning:after{content:'';position:absolute;inset:auto 0 0;height:5px;background:rgba(43,35,56,.19);}
+#shopModal .shop-tabs{gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+#shopModal .tab-btn{border:3px solid #1b1427;background:#564568;color:#fff7e2;border-radius:3px;font-weight:900;box-shadow:0 3px #171321;min-height:44px;padding:7px 10px;white-space:nowrap;}
+#shopModal .tab-btn.active{background:#f8cb6a;color:#2b2338;box-shadow:inset 0 -4px #c38b43,0 3px #171321;}
+#shopModal .shop-grid{gap:11px;grid-template-columns:repeat(auto-fill,minmax(141px,1fr));}
+#shopModal .shop-item{background:#e8c89f;color:#31243a;border:3px solid #171321;border-radius:3px;box-shadow:0 4px #171321;padding:7px;min-width:0;align-items:stretch;text-align:left;}
+#shopModal .shop-item.owned{background:#c9d8bd;}
+.sprite-tile{background:repeating-conic-gradient(#493b59 0% 25%,#51425f 0% 50%) 0 0/16px 16px;box-shadow:inset 0 -7px rgba(0,0,0,.13);border:3px solid #2b2338;min-height:86px;display:grid;place-items:center;margin-bottom:7px;position:relative;}
+.sprite-tile:after{content:'';position:absolute;left:15%;right:15%;bottom:8px;height:4px;background:rgba(0,0,0,.22);}
+.item-sprite{width:80px;height:80px;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 rgba(26,20,36,.26));display:block;position:relative;z-index:1;}
+#shopModal .shop-item h4{margin:0 0 3px;font-size:.86rem;line-height:1.25;overflow-wrap:anywhere;}
+#shopModal .shop-item p{margin:0 0 5px;font-size:.71rem;line-height:1.25;opacity:.82;min-height:2.4em;}
+.shelf-price{display:flex;align-items:center;gap:5px;margin-top:auto;padding:5px 0 7px;font-size:.88rem;font-weight:900;}
+.shelf-price .coin-dot{width:15px;height:15px;border-radius:3px;}
+.shelf-price .joy-price{margin-left:auto;color:#6b3c58;font-size:.71rem;white-space:nowrap;}
+#shopModal .shop-item .btn{border-radius:2px;box-shadow:0 3px #24192e,inset 0 -3px rgba(43,35,56,.13);padding:6px 3px;min-height:44px;color:#2b2338;font-size:.8rem;}
+#shopModal .shop-item .btn:disabled{opacity:.7;background:#c6ab90;color:#3e3144;}
+#shopModal .shop-item .btn:active{transform:translateY(2px);box-shadow:0 1px #24192e;}
+/* Furniture: one shared pixel sprite per item, in the shop and in the room. */
+.room-item{width:clamp(44px,var(--item-size,66px),220px);height:auto;aspect-ratio:1;display:grid;place-items:center;filter:none;padding:0;overflow:visible;}
+.room-item .item-sprite{width:100%;height:100%;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(43,35,56,.22));}
+.room-item:focus-visible{outline:3px dashed #fff8df;outline-offset:1px;}
+.room-actions #editRoomBtn{background:#e3c9f8;}
+.room.editing{outline:3px solid #a48ad4;outline-offset:3px;touch-action:none;}
+.room.editing:before{background:repeating-linear-gradient(0deg,transparent 0 24px,rgba(43,35,56,.11) 24px 25px),repeating-linear-gradient(90deg,transparent 0 24px,rgba(43,35,56,.11) 24px 25px);}
+.room.editing .room-items{z-index:7;pointer-events:auto;touch-action:none;}
+.room.editing .pet-wrap{pointer-events:none;opacity:.44;z-index:3;}
+.room.editing .house-label{z-index:8;pointer-events:none;}
+.room.editing .room-item{cursor:grab;touch-action:none;transition:none;animation:none;transform:translate(-50%,-50%);}
+.room.editing .room-item:hover,.room.editing .room-item:active{transform:translate(-50%,-50%);}
+.room.editing .room-item.selected{outline:3px dashed #fff4bd;outline-offset:2px;background:rgba(255,244,189,.16);z-index:200!important;}
+.room.editing .room-item.dragging{cursor:grabbing;outline-style:solid;filter:drop-shadow(0 3px 0 #2b2338);}
+.edit-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px;margin-top:12px;background:#fff2c7;border:3px solid var(--ink);border-radius:6px;box-shadow:0 4px var(--ink);}
+.edit-controls .btn{min-height:44px;}
+.edit-controls .edit-hint{flex:1 1 100%;font-size:.84rem;font-weight:800;line-height:1.4;margin:0;}
+.edit-controls .edit-selected{flex:1 1 155px;min-width:100px;font-size:.77rem;font-weight:900;color:#6b4c9a;display:grid;gap:4px;}
+#itemPicker{font:inherit;color:#2b2338;min-height:44px;width:100%;border:3px solid #2b2338;background:#fff9e8;border-radius:4px;padding:4px 6px;}
+.edit-controls .btn.small{font-size:.77rem;padding:6px 9px;white-space:normal;}
+.lesson-cell.post-lesson{border-color:#6b4c9a;}
+.lesson-cell.post-lesson .cell-mark{font-size:.78rem;}
+.post-board{border:4px solid #2b2338;background:#ecdfbc;border-radius:8px;box-shadow:0 5px #2b2338;padding:12px;}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.post-emblem{width:54px;height:54px;flex-shrink:0;image-rendering:pixelated;}
+.post-head h3{margin:0 0 4px;font-size:1.25rem;line-height:1.2;}
+.post-head p{margin:0;font-size:.85rem;line-height:1.35;}
+.post-progress{color:#6b4c9a;font-weight:900;font-size:.84rem;margin:10px 0 12px;display:flex;align-items:center;gap:10px;}
+.post-progress .meter{flex:1;height:14px;background:#b9a58e;}
+.post-progress i{background:#75c88a;}
+.post-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.post-column{display:flex;flex-direction:column;gap:9px;min-width:0;}
+.post-label{text-align:center;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;font-weight:900;color:#60486a;}
+.post-card{display:flex;align-items:center;justify-content:center;gap:6px;min-height:66px;flex:1;padding:8px 7px;border:3px solid #30253b;border-radius:4px;background:#fff8df;box-shadow:0 4px #30253b,inset 0 -4px #e6d6ba;color:#30253b;font-size:clamp(.88rem,2.1vw,1.09rem);font-weight:900;line-height:1.3;text-align:center;overflow-wrap:anywhere;word-break:normal;}
+.post-card.letter{background:#dcd0f6;box-shadow:0 4px #30253b,inset 0 -4px #beb1e4;color:#49386a;}
+.post-card.selected{background:#ffdf80;outline:3px solid #6b4c9a;outline-offset:1px;}
+.post-card .post-check{font-weight:900;font-size:.86rem;}
+.post-card.matched{background:#c1e6bd;box-shadow:0 2px #30253b,inset 0 -3px #9dc79e;color:#235736;opacity:1;}
+.post-card.matched .post-check{color:#246743;}
+.post-card.flash-wrong{animation:wrong-shake .35s ease-in-out;background:#ffc1ba;}
+@keyframes wrong-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.post-feedback{font-weight:900;min-height:2.2em;margin:12px 0 5px;line-height:1.35;font-size:.9rem;text-align:center;}
+.post-finish{width:100%;margin-top:5px;}
+@media (max-width:680px){
+ #shopModal .modal-inner{padding:10px 10px 22px;box-shadow:none;border:0;border-radius:0;background:#272136;}
+ #shopModal .shop-tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 7px;scrollbar-width:thin;}
+ #shopModal .tab-btn{flex-shrink:0;}
+ #shopModal .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+ #shopModal .shop-item .item-sprite{width:72px;height:72px;}
+ .sprite-tile{min-height:80px;}
+ .room-actions #editRoomBtn{grid-column:1/-1;}
+ .room.editing .room-item{min-width:44px;min-height:44px;}
+ .post-board{padding:8px;}
+ .post-card{font-size:.92rem;padding:6px 4px;min-height:68px;}
+ .post-columns{gap:8px;}
+ .post-emblem{width:45px;height:45px;}
+}
+@media (max-width:360px){#shopModal .shop-item{padding:5px;} .post-card{font-size:.8rem;} .edit-controls .btn.small{font-size:.71rem;}}
+
+</style>
+</head>
+<body>
+<div id="startScreen" class="screen">
+  <div class="wrap">
+    <div class="start-head">
+      <div class="logo">გამარჯობა! <span>Грузинчики</span></div>
+      <p class="tagline">Маленькие уроки грузинского, уютный дом и пять очаровательных питомцев. Учись, зарабатывай грузинчики и создавай своё гнёздышко!</p>
+    </div>
+    <div id="charGrid" class="char-grid"></div>
+    <div class="start-actions">
+      <button id="startBtn" class="btn primary" disabled>Выбери питомца</button>
+      <button id="continueBtn" class="btn ghost hidden">Продолжить приключение</button>
+    </div>
+    <div class="howto">
+      <div><b>1. Уроки по 2–3 минуты.</b> Запоминай два слова, отвечай на вопросы и получай 10 грузинчиков за урок.</div>
+      <div><b>2. Заботься о питомце.</b> Покупай еду, мебель, одежду и предметы радости.</div>
+      <div><b>3. Построй дом мечты.</b> Начни с картонной коробки и дойди до уютной виллы.</div>
+    </div>
+  </div>
+</div>
+
+<div id="gameScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="mini-logo">გრუ · ГРУЗИНЧИКИ</div>
+      <div class="stat coins-stat" title="Твои грузинчики"><span class="coin-dot"></span><span id="coinCount">0</span></div>
+      <div class="stat" title="Шкала радости"><span>😊</span><div class="joy-mini"><i id="joyMini"></i></div><span id="joyMiniNum">50</span></div>
+      <div class="stat" title="Пройдено уроков"><span>📚</span><span id="progressCount">0/100</span></div>
+      <button class="icon-btn" id="muteBtn" title="Звук">🔊</button>
+      <button class="icon-btn" id="resetBtn" title="Начать заново">↺</button>
+    </div>
+  </div>
+  <div class="game-layout">
+    <section class="room-shell">
+      <div id="room" class="room house-box">
+        <div class="room-window"></div>
+        <div class="box-flap left"></div>
+        <div class="box-flap right"></div>
+        <div class="floor"></div>
+        <div id="houseLabel" class="house-label">Картонная коробка</div>
+        <div id="roomItems" class="room-items"></div>
+        <div id="petWrap" class="pet-wrap" role="button" tabindex="0" aria-label="Погладить питомца">
+          <div id="speech" class="speech hidden"></div>
+          <canvas id="petCanvas" width="128" height="128"></canvas>
+          <div id="moodBadge" class="mood-badge">😊</div>
+        </div>
+      </div>
+      <div class="room-actions">
+        <button id="lessonBtn" class="btn primary">📚 Уроки · <span id="nextLessonLabel">1</span></button>
+        <button id="shopBtn" class="btn pink">🛍 Магазин</button>
+        <button id="playBtn" class="btn blue">🎾 Поиграть</button>
+        <button id="editRoomBtn" class="btn">✥ Расставить вещи</button>
+      </div>
+      <div id="editControls" class="edit-controls hidden">
+        <p class="edit-hint">Перетащи вещь пальцем или мышью. Можно выбрать её и нажать на новое место. Положение сохранится.</p>
+        <label class="edit-selected" for="itemPicker">Что переместить?<select id="itemPicker" aria-label="Выбрать предмет для перемещения"></select></label>
+        <button id="resetItemBtn" class="btn small ghost" disabled>Исходное место</button>
+        <button id="editDoneBtn" class="btn small primary">Готово ✓</button>
+      </div>
+      <div class="quest-note" id="questNote">Нажми на питомца, чтобы погладить, или на купленную вещь, чтобы он с ней поиграл.</div>
+    </section>
+    <aside class="side">
+      <div class="card pet-card">
+        <canvas id="sideCanvas" width="128" height="128"></canvas>
+        <h2 id="petName">Пикачу</h2>
+        <div class="sub" id="petType">Электрический · в коробке</div>
+        <div class="meter-label"><span>Радость</span><span id="joyNum">50 / 100</span></div>
+        <div class="meter"><i id="joyBar" style="width:50%"></i></div>
+        <div class="mini-stats">
+          <div class="mini-stat"><b id="lessonCount">0</b><span>уроков</span></div>
+          <div class="mini-stat"><b id="itemCount">0</b><span>вещей</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="meter-label" style="margin-top:0"><span>Путь к уюту</span><span id="progressBig">0%</span></div>
+        <div class="progress-big" id="progressBigNum">0/100</div>
+        <div class="progress-sub">уроков пройдено</div>
+        <div class="quest-note" style="margin-top:11px; font-size:.72rem" id="houseTip">Копи на уютный домик — 100 грузинчиков!</div>
+      </div>
+      <div class="card daily" id="dailyCard">Доброе утро! Питомец уже ждёт тебя. Начни с короткого урока.</div>
+    </aside>
+  </div>
+</div>
+
+<div id="lessonModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h2 id="lessonModalTitle">Уроки грузинского</h2>
+      <button class="close-btn" aria-label="Закрыть" data-close="lessonModal">✕</button>
+    </div>
+    <div id="lessonMapView">
+      <div class="lesson-map-intro"><p id="nextLessonInfo">Запоминай слова и тренируйся!</p><button id="startNextLesson" class="btn primary">Начать урок</button></div>
+      <div id="lessonGrid" class="lesson-grid"></div>
+      <p class="map-note">100 уроков: новые слова и повторение. Значок ✉ отмечает урок с мини-игрой «Почта питомца». За успешный урок — 10 грузинчиков. Повторяй сколько угодно!</p>
+    </div>
+    <div id="studyView" class="hidden">
+      <div class="lesson-stage"><span class="stage-label" id="studyStage">1 из 2 · Знакомство</span><button class="map-back" data-map>К урокам</button></div>
+      <h3 id="studyHeading" class="intro-heading">Запомни два слова!</h3>
+      <p class="intro-desc" id="studyDesc">Прочитай, как звучат слова по-грузински. Можно произнести их вслух. Затем пройди небольшой тест.</p>
+      <div id="studyCards" class="study-grid"></div>
+      <div class="study-footer"><p class="study-note">Фиолетовый текст — приблизительное произношение русскими буквами. Сами грузинские буквы запоминать пока не нужно.</p><button id="beginQuizBtn" class="btn primary">Запомнил! Начать тест</button></div>
+    </div>
+    <div id="quizView" class="hidden">
+      <div class="lesson-stage"><span class="stage-label" id="quizStage">2 из 2 · Тест</span><button class="map-back" data-map>К урокам</button></div>
+      <div class="quiz-top">
+        <div class="quiz-title" id="quizTitle">Урок 1</div>
+        <div class="quiz-progress" id="quizProgress"></div><div class="dots" id="quizDots" aria-hidden="true"></div>
+      </div>
+      <div class="q-card">
+        <div class="q-prompt" id="qPrompt">Выбери перевод</div>
+        <div class="q-word" id="qWord">—</div>
+        <div class="q-translit" id="qTranslit"></div>
+        <button id="speakWord" class="speak-btn hidden">🔊 Послушать</button>
+      </div>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div class="quiz-footer"><button id="nextQBtn" class="btn primary hidden">Дальше →</button></div>
+    </div>
+    <div id="postView" class="hidden">
+      <div class="lesson-stage"><span class="stage-label">3 из 3 · Мини-игра</span><button class="map-back" data-map>К урокам</button></div>
+      <div class="post-board">
+        <div class="post-head"><canvas id="postEmblem" width="32" height="32" class="post-emblem" aria-hidden="true"></canvas><div><h3>Почта питомца</h3><p>Помоги разнести письма! Выбери грузинское слово, затем найди его перевод справа.</p></div></div>
+        <div class="post-progress"><span id="postCount">0 из 3</span><div class="meter"><i id="postMeter" style="width:0%"></i></div></div>
+        <div class="post-columns"><div class="post-column"><div class="post-label">Письма</div><div id="postLetters" class="post-column"></div></div><div class="post-column"><div class="post-label">Адреса</div><div id="postAddresses" class="post-column"></div></div></div>
+        <div class="post-feedback" id="postFeedback" role="status" aria-live="polite">Выбери первое письмо.</div>
+        <button id="postFinish" class="btn primary post-finish hidden">Завершить урок ✓</button>
+      </div>
+    </div>
+    <div id="quizDone" class="quiz-done hidden">
+      <div class="big-emoji">🎉</div>
+      <h2>Урок пройден!</h2>
+      <p id="lessonResult" style="font-weight:800; margin:0 0 5px">Ты запомнил слова!</p>
+      <p id="lessonRecap" style="margin:0 0 8px;color:#6b4c9a;font-weight:800"></p>
+      <div class="reward"><span class="coin-dot"></span> +10 грузинчиков</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap">
+        <button id="nextLessonBtn" class="btn primary">Следующий урок →</button>
+        <button class="btn ghost" data-map>К списку уроков</button>
+        <button class="btn ghost" data-close="lessonModal">В комнату</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shopModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h2 id="shopTitle">Магазин уюта</h2>
+      <div class="shop-coins"><span class="coin-dot" style="width:13px;height:13px;display:inline-block;vertical-align:-2px"></span> <span id="shopCoins">0</span></div>
+      <button class="close-btn" aria-label="Закрыть" data-close="shopModal">✕</button>
+    </div>
+    <div class="market-awning" aria-hidden="true"></div>
+    <div id="shopTabs" class="shop-tabs"></div>
+    <div id="shopGrid" class="shop-grid"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const CHARACTERS = [
+  {id:'pika', name:'Пикачу', type:'Электрический', desc:'Бодрый и любопытный. Обожает ягоды.', color:'#ffe066'},
+  {id:'charm', name:'Чармандер', type:'Огненный', desc:'Тёплый друг. Мечтает о большом доме.', color:'#ff9a62'},
+  {id:'bulba', name:'Бульбазавр', type:'Травяной', desc:'Спокойный и добрый. Любит растения.', color:'#8fd6bd'},
+  {id:'squirt', name:'Сквиртл', type:'Водный', desc:'Весёлый непоседа. Прыгает от радости.', color:'#8bd3e6'},
+  {id:'eevee', name:'Иви', type:'Обычный', desc:'Пушистый исследователь уютных уголков.', color:'#c89b6d'}
+];
+
+const NUMBERS = [
+  {ka:'ერთი',ru:'один'},{ka:'ორი',ru:'два'},{ka:'სამი',ru:'три'},{ka:'ოთხი',ru:'четыре'},
+  {ka:'ხუთი',ru:'пять'},{ka:'ექვსი',ru:'шесть'},{ka:'შვიდი',ru:'семь'},{ka:'რვა',ru:'восемь'},
+  {ka:'ცხრა',ru:'девять'},{ka:'ათი',ru:'десять'},{ka:'თერთმეტი',ru:'одиннадцать'},
+  {ka:'თორმეტი',ru:'двенадцать'},{ka:'ცამეტი',ru:'тринадцать'},{ka:'თოთხმეტი',ru:'четырнадцать'},
+  {ka:'თხუთმეტი',ru:'пятнадцать'},{ka:'თექვსმეტი',ru:'шестнадцать'},{ka:'ჩვიდმეტი',ru:'семнадцать'},
+  {ka:'თვრამეტი',ru:'восемнадцать'},{ka:'ცხრამეტი',ru:'девятнадцать'},{ka:'ოცი',ru:'двадцать'}
+];
+const COLORS = [
+  {ka:'წითელი',ru:'красный'},{ka:'ლურჯი',ru:'синий'},{ka:'მწვანე',ru:'зелёный'},
+  {ka:'ყვითელი',ru:'жёлтый'},{ka:'შავი',ru:'чёрный'},{ka:'თეთრი',ru:'белый'},
+  {ka:'ვარდისფერი',ru:'розовый'},{ka:'ნარინჯისფერი',ru:'оранжевый'},{ka:'იისფერი',ru:'фиолетовый'},
+  {ka:'ყავისფერი',ru:'коричневый'}
+];
+const FAMILY = [
+  {ka:'დედა',ru:'мама'},{ka:'მამა',ru:'папа'},{ka:'და',ru:'сестра'},{ka:'ძმა',ru:'брат'},
+  {ka:'ბებია',ru:'бабушка'},{ka:'ბაბუა',ru:'дедушка'},{ka:'ოჯახი',ru:'семья'},
+  {ka:'ბიჭი',ru:'мальчик'},{ka:'გოგო',ru:'девочка'},{ka:'მეგობარი',ru:'друг'}
+];
+const ANIMALS = [
+  {ka:'ძაღლი',ru:'собака'},{ka:'კატა',ru:'кошка'},{ka:'ჩიტი',ru:'птица'},{ka:'თევზი',ru:'рыба'},
+  {ka:'ცხენი',ru:'лошадь'},{ka:'ძროხა',ru:'корова'},{ka:'კურდღელი',ru:'кролик'},
+  {ka:'დათვი',ru:'медведь'},{ka:'მგელი',ru:'волк'},{ka:'ღორი',ru:'свинья'}
+];
+const FOOD = [
+  {ka:'პური',ru:'хлеб'},{ka:'წყალი',ru:'вода'},{ka:'ვაშლი',ru:'яблоко'},{ka:'ყველი',ru:'сыр'},
+  {ka:'რძე',ru:'молоко'},{ka:'ხილი',ru:'фрукт'},{ka:'ბრინჯი',ru:'рис'},{ka:'კვერცხი',ru:'яйцо'},
+  {ka:'ხორცი',ru:'мясо'},{ka:'ტკბილი',ru:'сладкий'}
+];
+const NATURE = [
+  {ka:'მზე',ru:'солнце'},{ka:'მთვარე',ru:'луна'},{ka:'ვარსკვლავი',ru:'звезда'},{ka:'ხე',ru:'дерево'},
+  {ka:'ყვავილი',ru:'цветок'},{ka:'ზღვა',ru:'море'},{ka:'მთა',ru:'гора'},{ka:'ცა',ru:'небо'},
+  {ka:'წვიმა',ru:'дождь'},{ka:'თოვლი',ru:'снег'}
+];
+const GREETINGS = [
+  {ka:'გამარჯობა',ru:'привет'},{ka:'ნახვამდის',ru:'до свидания'},{ka:'მადლობა',ru:'спасибо'},
+  {ka:'გთხოვ',ru:'пожалуйста'},{ka:'დიახ',ru:'да'},{ka:'არა',ru:'нет'},
+  {ka:'დილა მშვიდობისა',ru:'доброе утро'},{ka:'ღამე მშვიდობისა',ru:'доброй ночи'},
+  {ka:'როგორ ხარ?',ru:'как ты?'},{ka:'კარგად ვარ',ru:'у меня всё хорошо'}
+];
+const PHRASES = [
+  {ka:'მე მქვია...',ru:'меня зовут...'},{ka:'რა გქვია?',ru:'как тебя зовут?'},
+  {ka:'სად არის...?',ru:'где находится...?'},{ka:'ეს არის...',ru:'это есть...'},
+  {ka:'მე მიყვარს...',ru:'я люблю...'},{ka:'მე მშია',ru:'я голоден'},
+  {ka:'მე მწყურია',ru:'я хочу пить'},{ka:'გემრიელია',ru:'это вкусно'},
+  {ka:'ძალიან კარგი',ru:'очень хорошо'},{ka:'მე ვსწავლობ',ru:'я учусь'}
+];
+const SENTENCES = [
+  {ka:'ეს არის სახლი.',ru:'Это дом.'},{ka:'მე მიყვარს დედა.',ru:'Я люблю маму.'},
+  {ka:'სად არის წყალი?',ru:'Где вода?'},{ka:'მე მქვია ლუკა.',ru:'Меня зовут Лука.'},
+  {ka:'დღეს მზეა.',ru:'Сегодня солнечно.'},{ka:'მე ვარ ბედნიერი.',ru:'Я счастлив.'},
+  {ka:'ეს არის ვაშლი.',ru:'Это яблоко.'},{ka:'ჩემი მეგობარი კარგია.',ru:'Мой друг хороший.'},
+  {ka:'მე მინდა პური.',ru:'Я хочу хлеб.'},{ka:'ძაღლი სახლშია.',ru:'Собака в доме.'}
+];
+
+const GROUPS = [
+  {title:'Числа 1–10', items:NUMBERS.slice(0,10), count:10},
+  {title:'Числа 11–20', items:NUMBERS.slice(10,20), count:10},
+  {title:'Цвета', items:COLORS, count:10},
+  {title:'Семья', items:FAMILY, count:10},
+  {title:'Животные', items:ANIMALS, count:10},
+  {title:'Еда', items:FOOD, count:10},
+  {title:'Природа', items:NATURE, count:10},
+  {title:'Приветствия', items:GREETINGS, count:10},
+  {title:'Полезные фразы', items:PHRASES, count:10},
+  {title:'Короткие предложения', items:SENTENCES, count:10}
+];
+
+const LESSONS = [];
+GROUPS.forEach((g, gi) => {
+  for(let i=0;i<g.count;i++){
+    LESSONS.push({
+      id: LESSONS.length,
+      title: g.title + ' · ' + (i+1),
+      group: gi,
+      items: g.items,
+      offset: i
+    });
+  }
+});
+
+const SHOP = [
+  {id:'apple', cat:'food', name:'Сочное яблоко', icon:'🍎', price:10, joy:12, desc:'Хрустящее и полезное.'},
+  {id:'berries', cat:'food', name:'Лесные ягоды', icon:'🍓', price:15, joy:16, desc:'Любимое лакомство.'},
+  {id:'bread', cat:'food', name:'Тёплый хлеб', icon:'🍞', price:12, joy:14, desc:'Пахнет уютом.'},
+  {id:'milk', cat:'food', name:'Молоко', icon:'🥛', price:10, joy:10, desc:'Польза в стакане.'},
+  {id:'cake', cat:'food', name:'Праздничный торт', icon:'🍰', price:35, joy:28, desc:'Для особого дня.'},
+  {id:'honey', cat:'food', name:'Баночка мёда', icon:'🍯', price:25, joy:22, desc:'Сладкая радость.'},
+
+  {id:'pillow', cat:'furniture', name:'Мягкая подушка', icon:'🛏️', price:20, joy:8, desc:'Спать будет слаще.', pos:[12,64,95]},
+  {id:'rug', cat:'furniture', name:'Коврик', icon:'🧶', price:30, joy:8, desc:'Тепло для лапок.', pos:[36,82,230]},
+  {id:'table', cat:'furniture', name:'Деревянный столик', icon:'🪵', price:40, joy:9, desc:'Для чая и игр.', pos:[62,66,150]},
+  {id:'chair', cat:'furniture', name:'Уютный стул', icon:'🪑', price:50, joy:10, desc:'Маленький, но важный.', pos:[78,70,110]},
+  {id:'bed', cat:'furniture', name:'Кроватка', icon:'🛌', price:80, joy:15, desc:'Сон в облаках.', pos:[11,58,205]},
+  {id:'sofa', cat:'furniture', name:'Мягкий диван', icon:'🛋️', price:120, joy:18, desc:'Центр уютной комнаты.', pos:[58,62,220]},
+  {id:'shelf', cat:'furniture', name:'Полка', icon:'🗄️', price:60, joy:10, desc:'Для любимых вещей.', pos:[89,40,135]},
+
+  {id:'poster', cat:'decor', name:'Весёлый постер', icon:'🖼️', price:20, joy:7, desc:'Сразу веселее!', pos:[33,14,110]},
+  {id:'clock', cat:'decor', name:'Пиксельные часы', icon:'🕰️', price:35, joy:8, desc:'Тик-так, время играть.', pos:[72,15,85]},
+  {id:'lamp', cat:'decor', name:'Тёплый ночник', icon:'💡', price:30, joy:9, desc:'Мягкий свет вечером.', pos:[84,42,95]},
+  {id:'plant', cat:'decor', name:'Зелёный цветок', icon:'🪴', price:25, joy:9, desc:'Живой уголок.', pos:[11,42,110]},
+
+  {id:'fan', cat:'tech', name:'Вентилятор', icon:'🌀', price:50, joy:10, desc:'Прохлада в жаркий день.', pos:[92,59,90]},
+  {id:'radio', cat:'tech', name:'Радио', icon:'📻', price:70, joy:12, desc:'Любимые мелодии.', pos:[24,54,95]},
+  {id:'tv', cat:'tech', name:'Маленький телевизор', icon:'📺', price:120, joy:15, desc:'Для уютных вечеров.', pos:[45,35,130]},
+
+  {id:'scarf', cat:'clothes', name:'Тёплый шарф', icon:'🧣', price:30, joy:9, desc:'Стильно и тепло.', pos:[50,78,85]},
+  {id:'hat', cat:'clothes', name:'Шапочка', icon:'🧢', price:40, joy:10, desc:'Для прогулок.', pos:[50,20,85]},
+  {id:'cape', cat:'clothes', name:'Плащ героя', icon:'🦸', price:80, joy:16, desc:'Немного магии.', pos:[50,80,100]},
+
+  {id:'ball', cat:'joy', name:'Мячик', icon:'⚽', price:15, joy:12, desc:'Прыг-скок!', pos:[66,83,75]},
+  {id:'teddy', cat:'joy', name:'Плюшевый друг', icon:'🧸', price:25, joy:15, desc:'Обнимашки каждый день.', pos:[14,76,110]},
+  {id:'bubbles', cat:'joy', name:'Мыльные пузыри', icon:'🫧', price:20, joy:14, desc:'Летают и лопаются.', pos:[45,75,90]},
+
+  {id:'house_cozy', cat:'house', name:'Уютный домик', icon:'🏠', price:100, joy:20, desc:'Стены, окно и настоящий пол!', tier:1},
+  {id:'house_tree', cat:'house', name:'Домик на дереве', icon:'🌳', price:250, joy:30, desc:'Среди листьев и мечтаний.', tier:2},
+  {id:'house_villa', cat:'house', name:'Пиксельная вилла', icon:'🏡', price:500, joy:45, desc:'Дом мечты настоящего чемпиона.', tier:3}
+];
+
+const ROOM_POS = {};
+SHOP.forEach(it=>{ if(it.pos) ROOM_POS[it.id] = it.pos; });
+
+const CATS = [
+  ['all','Все'],['food','Еда'],['furniture','Мебель'],['decor','Декор'],
+  ['tech','Техника'],['clothes','Одежда'],['joy','Радость'],['house','Дома']
+];
+
+/* ================= STATE ================= */
+const DEFAULT_STATE = {
+  started:false, characterId:null, coins:0, joy:50,
+  completed:[], owned:[], roomLayout:{}, muted:false, soundStarted:false
+};
+let state = loadState();
+let selectedChar = null;
+let currentLesson = null;
+let currentQuestions = [];
+let qIndex = 0;
+let qLocked = false;
+let qResults = [];
+let studyItems = [];
+let retryQuestions = [];
+let firstPassCorrect = 0;
+let quizMistakes = 0;
+let lessonFinished = false;
+let isRetry = false;
+let sleeping = false;
+let petTimer = null;
+let petMood = 'happy';
+let shopFilter = 'all';
+let roomEditing=false, selectedItemId=null, dragItem=null, suppressItemClick=false;
+let postalLesson=false, postPairs=[], postLetters=[], postAddresses=[], postSelected=null, postMatched=new Set(), postMistakes=new Set(), postFirstCorrect=0, baseQuestionCount=6;
+
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('gruzini_save_v1');
+    if(raw){const result=Object.assign({}, DEFAULT_STATE, JSON.parse(raw));result.roomLayout=result.roomLayout&&typeof result.roomLayout==='object'&&!Array.isArray(result.roomLayout)?result.roomLayout:{};return result;}
+  }catch(e){}
+  return Object.assign({}, DEFAULT_STATE, {roomLayout:{}});
+}
+function saveState(){
+  try{ localStorage.setItem('gruzini_save_v1', JSON.stringify(state)); }catch(e){}
+}
+function $(id){ return document.getElementById(id); }
+function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+
+/* ================= AUDIO ================= */
+let actx = null;
+let musicTimer = null;
+let musicStep = 0;
+const MELODY = [659,784,880,784,659,523,587,659,0,587,523,587,659,784,880,0,
+                698,784,880,1046,880,784,698,659,587,523,587,659,0,523,0,0];
+
+function ensureAudio(){
+  if(!actx){
+    try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx = null; }
+  }
+  if(actx && actx.state === 'suspended') actx.resume();
+}
+function tone(freq, duration, type, vol, delay){
+  if(!actx || state.muted) return;
+  const t0 = actx.currentTime + (delay||0);
+  const osc = actx.createOscillator();
+  const gain = actx.createGain();
+  osc.type = type || 'square';
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(vol || 0.03, t0+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0+duration);
+  osc.connect(gain); gain.connect(actx.destination);
+  osc.start(t0); osc.stop(t0+duration+0.03);
+}
+function sfx(kind){
+  ensureAudio();
+  if(!actx || state.muted) return;
+  if(kind==='correct'){ tone(659,.1,'square',.04); tone(880,.12,'square',.035,.09); }
+  if(kind==='wrong'){ tone(220,.14,'sawtooth',.025); tone(180,.18,'sawtooth',.022,.11); }
+  if(kind==='coin'){ tone(1046,.08,'square',.035); tone(1318,.12,'square',.03,.07); }
+  if(kind==='buy'){ tone(523,.08,'triangle',.04); tone(659,.1,'triangle',.035,.08); tone(784,.12,'triangle',.03,.16); }
+  if(kind==='complete'){ [523,659,784,1046].forEach((f,i)=>tone(f,.2,'triangle',.04,i*.12)); }
+  if(kind==='pet'){ tone(880,.08,'sine',.035); tone(1174,.1,'sine',.03,.06); }
+}
+function startMusic(){
+  ensureAudio();
+  if(musicTimer) return;
+  musicTimer = setInterval(()=>{
+    if(state.muted) return;
+    if(!actx) return;
+    const f = MELODY[musicStep % MELODY.length];
+    if(f){
+      tone(f, .28, 'triangle', .014);
+      if(musicStep % 4 === 0) tone(f/2, .4, 'sine', .012);
+    }
+    musicStep++;
+  }, 330);
+}
+function georgianVoice(){
+  if(!('speechSynthesis' in window)) return null;
+  return window.speechSynthesis.getVoices().find(v=>/^ka(?:[-_]|$)/i.test(v.lang)) || null;
+}
+function speechSay(text){
+  const voice = georgianVoice();
+  if(!voice){ toast('На этом устройстве нет грузинского голоса. Читай русскую подсказку.'); return; }
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice; u.lang = 'ka-GE'; u.rate = .78; u.pitch = 1.0; u.volume = .9;
+    u.onerror = ()=>toast('Не удалось озвучить слово. Читай русскую подсказку.');
+    window.speechSynthesis.speak(u);
+  }catch(e){ toast('Озвучивание недоступно на этом устройстве.'); }
+}
+function stopSpeech(){ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function updateMute(){
+  $('muteBtn').textContent = state.muted ? '🔇' : '🔊';
+  if(!state.muted) startMusic();
+}
+
+
+/* ================= GEORGIAN PRONUNCIATION ================= */
+const TRANSLIT_MAP = {
+  'ა':'а','ბ':'б','გ':'г','დ':'д','ე':'е','ვ':'в','ზ':'з','თ':'т','ი':'и',
+  'კ':'к','ლ':'л','მ':'м','ნ':'н','ო':'о','პ':'п','ჟ':'ж','რ':'р','ს':'с',
+  'ტ':'т','უ':'у','ფ':'п','ქ':'к','ღ':'г','ყ':'к','შ':'ш','ჩ':'ч','ც':'ц',
+  'ძ':'дз','წ':'ц','ჭ':'ч','ხ':'х','ჯ':'дж','ჰ':'х'
+};
+function translit(text){
+  return String(text||'').split('').map(ch=>TRANSLIT_MAP[ch]||ch).join('').replace(/\s+/g,' ').trim();
+}
+
+/* ================= PIXEL ART ================= */
+function drawCharacter(canvas, id, mood){
+  const ctx = canvas.getContext('2d');
+  const S = 4;
+  canvas.width = 128; canvas.height = 128;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0,0,128,128);
+  const r = (x,y,w,h,c)=>{ ctx.fillStyle=c; ctx.fillRect(x*S,y*S,w*S,h*S); };
+  const outline = '#2b2338';
+  const eyeOpen = mood !== 'sleep';
+  const sad = mood === 'sad';
+
+  if(id==='pika'){
+    r(7,24,18,4,'rgba(43,35,56,.15)');
+    // tail
+    r(23,12,3,4,'#e9b93a'); r(25,9,3,4,'#ffd84d'); r(27,6,3,4,'#ffd84d'); r(27,13,4,3,'#ffd84d');
+    r(26,5,2,2,'#7a5420'); r(29,12,2,2,'#7a5420');
+    // ears
+    r(10,2,4,8,'#ffd84d'); r(10,2,4,2,outline); r(20,2,4,8,'#ffd84d'); r(20,2,4,2,outline);
+    r(11,4,2,4,'#3a2d35'); r(21,4,2,4,'#3a2d35');
+    // body/head
+    r(9,9,15,10,'#ffd84d'); r(10,15,13,10,'#ffd84d');
+    r(12,18,9,6,'#fff0a8');
+    // arms/feet
+    r(7,17,3,3,'#ffd84d'); r(23,17,3,3,'#ffd84d');
+    r(11,24,4,3,'#ffd84d'); r(19,24,4,3,'#ffd84d');
+    // cheeks
+    r(9,15,3,2,'#ff7b8a'); r(21,15,3,2,'#ff7b8a');
+    if(eyeOpen){
+      r(12,12,2,3,outline); r(19,12,2,3,outline);
+      r(13,12,1,1,'#fff'); r(20,12,1,1,'#fff');
+    }else{
+      r(12,13,3,1,outline); r(18,13,3,1,outline);
+    }
+    r(16,15,1,1,outline);
+    if(sad){ r(15,17,3,1,outline); } else { r(15,17,2,1,outline); r(17,18,1,1,outline); }
+  }
+  if(id==='charm'){
+    r(8,24,19,4,'rgba(43,35,56,.15)');
+    // flame tail
+    r(25,17,4,3,'#ff8a4c'); r(27,13,3,5,'#ff8a4c'); r(28,11,3,4,'#ffd84d'); r(29,13,2,3,'#fff1a8');
+    // body/head
+    r(9,10,15,10,'#ff9a62'); r(10,16,13,9,'#ff9a62');
+    r(12,19,9,5,'#ffe0b5');
+    r(8,17,3,4,'#ff9a62'); r(22,17,3,4,'#ff9a62');
+    r(10,25,4,2,'#ff9a62'); r(19,25,4,2,'#ff9a62');
+    if(eyeOpen){ r(12,13,2,3,outline); r(19,13,2,3,outline); r(13,13,1,1,'#fff'); r(20,13,1,1,'#fff'); }
+    else { r(12,14,3,1,outline); r(18,14,3,1,outline); }
+    r(16,16,1,1,outline);
+    if(sad) r(15,18,3,1,outline); else { r(15,18,2,1,outline); r(17,19,1,1,outline); }
+  }
+  if(id==='bulba'){
+    r(7,24,20,4,'rgba(43,35,56,.15)');
+    // bulb
+    r(12,3,9,7,'#62b57d'); r(10,6,13,5,'#62b57d'); r(14,2,5,3,'#8dd79c');
+    r(14,5,2,2,'#3a7d50'); r(18,7,2,2,'#3a7d50');
+    // body/head
+    r(9,11,15,7,'#9bddc4'); r(9,16,16,9,'#9bddc4');
+    r(12,19,10,5,'#c9f1e2');
+    r(7,18,3,3,'#9bddc4'); r(24,18,3,3,'#9bddc4');
+    r(10,25,4,2,'#77c3ad'); r(19,25,4,2,'#77c3ad');
+    if(eyeOpen){ r(12,13,2,3,outline); r(19,13,2,3,outline); r(13,13,1,1,'#fff'); r(20,13,1,1,'#fff'); }
+    else { r(12,14,3,1,outline); r(18,14,3,1,outline); }
+    r(16,15,1,1,outline);
+    if(sad) r(15,18,3,1,outline); else { r(15,18,2,1,outline); r(17,19,1,1,outline); }
+    r(17,10,2,2,'#5aa98c'); r(11,10,2,2,'#5aa98c');
+  }
+  if(id==='squirt'){
+    r(7,24,20,4,'rgba(43,35,56,.15)');
+    // shell/tail
+    r(8,16,16,9,'#b97b4e'); r(10,18,12,5,'#e0a66e'); r(15,16,2,9,'#8e5a39');
+    r(24,18,4,4,'#8bd3e6');
+    // body/head
+    r(10,9,13,9,'#8bd3e6'); r(11,16,11,7,'#8bd3e6');
+    r(12,19,9,4,'#ffe0b5');
+    r(7,19,3,3,'#8bd3e6'); r(23,19,3,3,'#8bd3e6');
+    r(10,25,4,2,'#6bb8cc'); r(19,25,4,2,'#6bb8cc');
+    if(eyeOpen){ r(13,12,2,3,outline); r(19,12,2,3,outline); r(14,12,1,1,'#fff'); r(20,12,1,1,'#fff'); }
+    else { r(12,13,3,1,outline); r(18,13,3,1,outline); }
+    r(16,15,1,1,outline);
+    if(sad) r(15,17,3,1,outline); else { r(15,17,2,1,outline); r(17,18,1,1,outline); }
+  }
+  if(id==='eevee'){
+    r(7,25,21,3,'rgba(43,35,56,.15)');
+    // ears
+    r(9,2,4,10,'#b98252'); r(20,2,4,10,'#b98252');
+    r(10,3,2,5,'#7a5437'); r(21,3,2,5,'#7a5437');
+    // body
+    r(9,13,15,11,'#c89b6d');
+    r(10,18,13,5,'#f1d7ae');
+    // mane
+    r(8,14,4,6,'#f1d7ae'); r(21,14,4,6,'#f1d7ae'); r(12,17,9,3,'#f1d7ae');
+    // tail
+    r(24,16,4,3,'#c89b6d'); r(26,13,4,5,'#f1d7ae');
+    // feet
+    r(10,25,4,2,'#c89b6d'); r(19,25,4,2,'#c89b6d');
+    if(eyeOpen){ r(12,12,2,3,outline); r(19,12,2,3,outline); r(13,12,1,1,'#fff'); r(20,12,1,1,'#fff'); }
+    else { r(12,13,3,1,outline); r(18,13,3,1,outline); }
+    r(16,14,1,1,outline);
+    if(sad) r(15,16,3,1,outline); else { r(15,16,2,1,outline); r(17,17,1,1,outline); }
+  }
+}
+
+/* ================= START ================= */
+function buildCharGrid(){
+  const grid = $('charGrid');
+  grid.innerHTML = '';
+  CHARACTERS.forEach(ch=>{
+    const card = document.createElement('button');
+    card.className = 'char-card';
+    card.type = 'button';
+    card.innerHTML = '<canvas width="128" height="128"></canvas>'+
+      '<h3>'+ch.name+'</h3><p>'+ch.desc+'</p><span class="type-pill" style="background:'+ch.color+'">'+ch.type+'</span>';
+    drawCharacter(card.querySelector('canvas'), ch.id, 'happy');
+    card.addEventListener('click', ()=>{
+      document.querySelectorAll('.char-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedChar = ch.id;
+      $('startBtn').disabled = false;
+      $('startBtn').textContent = 'Начать с '+ch.name;
+      ensureAudio(); sfx('pet');
+    });
+    grid.appendChild(card);
+  });
+}
+
+function startGame(){
+  if(!selectedChar && state.characterId) selectedChar = state.characterId;
+  if(!selectedChar){ toast('Сначала выбери питомца!'); return; }
+  state.started = true;
+  state.characterId = selectedChar;
+  saveState();
+  $('startScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  ensureAudio(); startMusic(); sfx('complete');
+  refreshAll();
+  startPetLoop();
+  setTimeout(()=>{
+    const ch = CHARACTERS.find(c=>c.id===state.characterId);
+    showSpeech('გამარჯობა! · гамарджоба! · Я '+ch.name+'!');
+  }, 600);
+}
+
+function showGame(){
+  $('startScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  ensureAudio(); startMusic();
+  selectedChar = state.characterId;
+  refreshAll();
+  startPetLoop();
+  setTimeout(petWelcomeBack, 700);
+}
+
+/* ================= GAME RENDER ================= */
+function getChar(){
+  return CHARACTERS.find(c=>c.id===state.characterId) || CHARACTERS[0];
+}
+function getHouseClass(){
+  if(state.owned.includes('house_villa')) return 'house-villa';
+  if(state.owned.includes('house_tree')) return 'house-tree';
+  if(state.owned.includes('house_cozy')) return 'house-cozy';
+  return 'house-box';
+}
+function getHouseLabel(){
+  if(state.owned.includes('house_villa')) return 'Пиксельная вилла';
+  if(state.owned.includes('house_tree')) return 'Домик на дереве';
+  if(state.owned.includes('house_cozy')) return 'Уютный домик';
+  return 'Картонная коробка';
+}
+function refreshAll(){
+  const ch = getChar();
+  $('petName').textContent = ch.name;
+  $('petType').textContent = ch.type + ' · ' + getHouseLabel().toLowerCase();
+  $('coinCount').textContent = state.coins;
+  $('shopCoins').textContent = state.coins;
+  $('joyNum').textContent = state.joy+' / 100';
+  $('joyBar').style.width = state.joy+'%';
+  $('joyMini').style.width = state.joy+'%';
+  $('joyMiniNum').textContent = state.joy;
+  $('progressCount').textContent = state.completed.length+'/100';
+  $('lessonCount').textContent = state.completed.length;
+  $('progressBig').textContent = Math.round(state.completed.length)+'%';
+  $('progressBigNum').textContent = state.completed.length+'/100';
+  const ownedVisible = state.owned.filter(id=> !id.startsWith('house_')).length;
+  $('itemCount').textContent = ownedVisible;
+  $('muteBtn').textContent = state.muted?'🔇':'🔊';
+  const next = getNextLesson();
+  $('nextLessonLabel').textContent = next+1;
+
+  const room = $('room');
+  room.className = 'room ' + getHouseClass() + (roomEditing?' editing':'');
+  $('houseLabel').textContent = getHouseLabel();
+  if(!roomEditing) renderRoomItems();
+  drawCharacter($('petCanvas'), ch.id, sleeping?'sleep':petMood);
+  drawCharacter($('sideCanvas'), ch.id, petMood);
+  updateMoodUI();
+  updateHouseTip();
+  updateDaily();
+  renderLessonGrid();
+  saveState();
+}
+
+function updateMoodUI(){
+  const badge = $('moodBadge');
+  if(state.joy >= 70){ petMood='happy'; badge.textContent='😊'; }
+  else if(state.joy >= 35){ petMood='happy'; badge.textContent='🙂'; }
+  else { petMood='sad'; badge.textContent='😢'; }
+  if(sleeping){ badge.textContent='💤'; }
+  const ch = getChar();
+  drawCharacter($('petCanvas'), ch.id, sleeping?'sleep':petMood);
+  drawCharacter($('sideCanvas'), ch.id, petMood);
+}
+function updateHouseTip(){
+  const tip = $('houseTip');
+  if(!state.owned.includes('house_cozy')) tip.textContent = 'Копи на уютный домик — 100 грузинчиков!';
+  else if(!state.owned.includes('house_tree')) tip.textContent = 'Следующая мечта: домик на дереве за 250.';
+  else if(!state.owned.includes('house_villa')) tip.textContent = 'Остался последний шаг: пиксельная вилла за 500.';
+  else tip.textContent = 'Дом мечты готов! Теперь наполни его любимыми вещами.';
+}
+function updateDaily(){
+  const lines = [
+    'Доброе утро! Питомец уже ждёт тебя. Начни с короткого урока.',
+    'Совет: еда поднимает радость. Иногда балуй питомца вкусняшками!',
+    'Каждый урок — это 10 грузинчиков. Даже 2 минуты в день работают.',
+    'Погладь питомца: он это очень любит.',
+    'Попробуй повторить старый урок — это тоже приносит монетки.'
+  ];
+  $('dailyCard').textContent = lines[Math.floor(Math.random()*lines.length)];
+}
+
+/* ================= ORIGINAL PIXEL FURNITURE & MARKET ICONS ================= */
+function makeItemSprite(id){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;canvas.className='item-sprite';canvas.setAttribute('aria-hidden','true');drawItemSprite(canvas,id);return canvas;
+}
+function drawItemSprite(canvas,id){
+  if(!canvas)return;
+  const c=canvas.getContext('2d');if(!c)return;c.clearRect(0,0,32,32);c.imageSmoothingEnabled=false;
+  const ink='#30253b',wood='#ae704f',woodDark='#784b45',woodLight='#e4a96b',cream='#ffedc8',gold='#ffd16a',green='#78bd78',greenD='#408664',blue='#6aafcd',blueD='#3e6e9a',pink='#e38da0',pinkD='#a74f73',lilac='#aa91d9',lilacD='#66528c';
+  const r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  const f=(x,y,w,h,color,shade,light)=>{r(x,y,w,h,ink);if(w>2&&h>2){r(x+1,y+1,w-2,h-2,color);if(shade){r(x+1,y+h-3,w-2,2,shade);r(x+w-3,y+1,2,h-2,shade);}if(light){r(x+1,y+1,w-3,1,light);r(x+1,y+1,1,h-3,light);}}};
+  const ellipse=(x,y,w,h,color,shade,light)=>{
+    const rx=w/2,ry=h/2;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const dx=(i+.5-rx)/rx,dy=(j+.5-ry)/ry, d=dx*dx+dy*dy;if(d>1)continue;
+      const inner=(i+.5-rx)/Math.max(1,rx-1),innery=(j+.5-ry)/Math.max(1,ry-1);
+      r(x+i,y+j,1,1,inner*inner+innery*innery>1?ink:dx+dy>.73&&shade?shade:dx+dy<-.7&&light?light:color);
+    }
+  };
+  const poly=(points,color)=>{
+    const inside=(x,y)=>{let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [xi,yi]=points[i],[xj,yj]=points[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)hit=!hit;}return hit;};
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(inside(x+.5,y+.5)){const border=!inside(x-.5,y+.5)||!inside(x+1.5,y+.5)||!inside(x+.5,y-.5)||!inside(x+.5,y+1.5);r(x,y,1,1,border?ink:color);}
+  };
+  const line=(x,y,x2,y2,col)=>{const dx=Math.abs(x2-x),sx=x<x2?1:-1,dy=-Math.abs(y2-y),sy=y<y2?1:-1;let err=dx+dy;while(true){r(x,y,1,1,col);if(x===x2&&y===y2)break;const e2=err*2;if(e2>=dy){err+=dy;x+=sx;}if(e2<=dx){err+=dx;y+=sy;}}};
+  const sparkle=(x,y,col=cream)=>{r(x-1,y,3,1,col);r(x,y-1,1,3,col);};
+  switch(id){
+  case 'apple':
+    f(15,3,3,7,wood,woodDark);poly([[16,7],[20,3],[26,4],[22,9],[17,10]],green);ellipse(4,8,15,20,'#df6969','#b74961','#ffaaa2');ellipse(13,8,15,20,'#df6969','#b74961','#ffaaa2');r(9,12,2,4,'#ffb3ab');r(14,26,6,2,'#b74961');break;
+  case 'berries':
+    ellipse(4,10,12,16,'#c45b8e','#8d477e','#f6a0ad');ellipse(15,11,13,16,'#7257a5','#51407c','#ac93d6');ellipse(10,4,13,13,'#dc6d86','#a84c72','#ffc0b8');poly([[9,7],[16,2],[23,7],[18,10],[14,9]],green);[[8,16],[11,20],[16,11],[19,12],[22,19],[24,22]].forEach(([x,y])=>r(x,y,1,2,gold));break;
+  case 'bread':
+    ellipse(2,9,28,17,woodLight,wood,'#f8cb86');r(6,23,20,2,woodDark);line(9,12,13,18,'#8e5944');line(16,11,20,17,'#8e5944');line(22,12,25,16,'#8e5944');line(10,12,14,18,cream);line(17,11,21,17,cream);break;
+  case 'milk':
+    poly([[9,4],[21,4],[25,10],[25,28],[7,28],[7,10]],cream);poly([[9,4],[21,4],[25,10],[11,10]],blue);r(8,15,16,8,blue);r(11,17,10,4,cream);r(21,11,3,16,'#d0bbad');r(10,6,10,1,'#dcebf0');break;
+  case 'cake':
+    ellipse(2,22,28,7,lilac,lilacD,cream);f(5,12,22,13,'#d89b6e','#aa665b',cream);r(6,17,20,3,pink);ellipse(5,8,22,10,cream,'#e4b7a5','#fff9ec');r(14,3,3,9,pinkD);r(15,3,1,7,pink);ellipse(14,0,3,4,gold,'#e59553',cream);r(9,11,2,2,pink);r(21,12,2,2,pink);break;
+  case 'honey':
+    f(8,8,16,20,'#e0a95c','#b97944',gold);f(6,5,20,6,woodLight,woodDark,cream);f(9,14,14,9,cream,'#e0bc90');ellipse(13,15,6,6,gold,'#cb8744',cream);r(9,12,2,9,'#ffdd88');break;
+  case 'pillow':
+    poly([[2,13],[5,7],[26,7],[30,12],[27,24],[5,24],[2,20]],pink);poly([[5,12],[8,9],[25,9],[27,12],[25,21],[8,21],[5,18]],'#f6b6bd');r(9,10,12,1,cream);r(8,21,15,2,pinkD);break;
+  case 'rug':
+    poly([[1,15],[8,7],[25,7],[31,14],[25,25],[7,25],[1,20]],pinkD);poly([[4,15],[10,9],[24,9],[28,14],[23,23],[9,23],[4,20]],gold);poly([[7,15],[12,11],[22,11],[25,15],[21,21],[11,21],[7,19]],lilacD);poly([[11,16],[16,12],[22,16],[17,21]],pink);r(16,15,3,3,cream);for(let i=2;i<30;i+=4){r(i,24,1,3,gold);}break;
+  case 'table':
+    f(5,15,5,14,wood,woodDark,woodLight);f(23,15,5,14,wood,woodDark,woodLight);f(11,12,4,10,woodDark,ink);poly([[2,9],[7,5],[27,5],[31,9],[27,15],[5,15],[2,12]],woodLight);r(4,11,24,3,wood);r(7,7,19,1,cream);r(12,9,12,1,wood);break;
+  case 'chair':
+    f(8,2,17,16,wood,woodDark,woodLight);f(11,5,11,8,pink,pinkD,cream);f(5,18,5,12,wood,woodDark,woodLight);f(22,18,5,12,wood,woodDark,woodLight);poly([[4,17],[8,14],[24,14],[29,17],[25,22],[7,22]],woodLight);r(10,16,13,2,pink);break;
+  case 'bed':
+    f(2,5,5,23,wood,woodDark,woodLight);f(26,12,5,16,wood,woodDark,woodLight);f(5,12,23,13,wood,woodDark,woodLight);f(6,10,21,10,cream,'#d1b5b5',cream);f(7,9,8,6,cream,'#d7c6bb','#fff8e8');f(15,11,12,9,blue,blueD,'#bce3e0');r(16,14,10,2,lilac);r(24,22,3,5,woodDark);break;
+  case 'sofa':
+    f(3,8,26,16,pinkD,'#743953',pink);f(5,7,11,13,pink,pinkD,cream);f(16,7,11,13,pink,pinkD,cream);f(6,18,20,7,'#eaa4ae',pinkD,cream);f(1,14,7,13,pink,pinkD,cream);f(24,14,7,13,pink,pinkD,cream);f(5,25,4,4,woodDark,ink);f(23,25,4,4,woodDark,ink);break;
+  case 'shelf':
+    f(6,2,20,27,wood,woodDark,woodLight);r(9,5,14,21,'#704e51');r(9,12,14,2,woodLight);r(9,21,14,2,woodLight);f(10,6,4,6,blue,blueD);f(15,7,6,5,pink,pinkD);f(11,15,8,6,green,greenD);r(10,25,7,1,gold);break;
+  case 'poster':
+    f(4,3,24,25,wood,woodDark,woodLight);f(7,6,18,19,blue,blueD,cream);ellipse(18,8,5,5,gold,'#d99b47',cream);poly([[8,21],[13,13],[19,21]],greenD);poly([[13,22],[20,13],[24,21],[24,23],[13,23]],green);r(8,23,16,1,cream);break;
+  case 'clock':
+    ellipse(3,3,26,26,wood,woodDark,woodLight);ellipse(6,6,20,20,cream,'#d8c29e','#fff9e6');r(15,8,2,2,ink);r(15,22,2,2,ink);r(8,15,2,2,ink);r(22,15,2,2,ink);line(16,16,16,10,ink);line(16,16,21,18,ink);r(15,15,3,3,pinkD);break;
+  case 'lamp':
+    f(14,14,4,12,wood,woodDark,woodLight);f(8,25,16,4,woodDark,ink,woodLight);poly([[9,4],[23,4],[28,16],[4,16]],gold);r(5,14,22,2,'#e19a57');r(10,6,3,7,cream);sparkle(27,5,gold);break;
+  case 'plant':
+    f(15,7,3,15,greenD,ink,green);poly([[16,14],[4,11],[2,5],[10,6],[17,14]],green);poly([[16,12],[18,4],[27,2],[29,8],[23,13]],green);poly([[15,18],[25,12],[29,15],[25,20],[17,21]],greenD);poly([[7,19],[25,19],[23,29],[9,29]],wood);f(6,17,20,5,woodLight,woodDark,cream);break;
+  case 'fan':
+    f(14,17,4,10,blueD,ink,blue);f(8,26,16,4,blueD,ink,blue);ellipse(3,2,26,22,blue,blueD,'#d5ebe8');ellipse(5,4,22,18,'#d1e2db','#acc3c6',cream);poly([[15,13],[8,6],[16,5],[19,9]],blueD);poly([[16,13],[25,9],[25,16],[20,18]],blueD);poly([[15,13],[17,20],[11,21],[8,16]],blueD);ellipse(13,10,6,6,gold,woodLight,cream);break;
+  case 'radio':
+    line(22,9,28,1,ink);line(23,9,29,1,cream);f(2,9,28,19,wood,woodDark,woodLight);f(5,12,11,12,'#66536e',ink,lilac);for(let y=14;y<23;y+=3)r(7,y,7,1,cream);f(18,12,9,5,cream,'#b9bca6');r(21,13,1,3,pinkD);ellipse(19,19,7,7,gold,woodDark,cream);break;
+  case 'tv':
+    line(13,7,7,1,ink);line(17,7,24,1,ink);f(2,6,28,21,wood,woodDark,woodLight);f(5,9,18,15,blueD,ink);r(7,11,14,11,'#8bced4');poly([[7,20],[12,13],[18,20],[21,16],[21,22],[7,22]],greenD);r(8,11,5,1,cream);ellipse(24,10,4,4,gold,woodDark,cream);r(24,17,3,2,cream);r(24,21,3,1,cream);r(6,27,4,2,ink);r(23,27,4,2,ink);break;
+  case 'scarf':
+    poly([[6,5],[20,4],[27,8],[25,14],[20,16],[16,28],[9,28],[11,15],[5,12]],pinkD);poly([[8,6],[21,6],[25,9],[23,12],[12,13],[7,10]],pink);r(13,14,5,10,pink);r(12,19,5,2,gold);r(10,25,6,1,gold);r(10,28,2,2,pinkD);r(14,28,2,2,pinkD);break;
+  case 'hat':
+    ellipse(5,4,22,21,blue,blueD,'#b7dce4');f(4,18,23,7,blueD,ink,blue);poly([[23,19],[29,20],[31,24],[28,26],[18,25],[18,21]],gold);r(11,8,3,3,cream);break;
+  case 'cape':
+    poly([[10,3],[22,3],[23,9],[29,27],[21,30],[11,27],[3,29],[9,9]],pinkD);poly([[12,6],[21,6],[23,17],[27,26],[20,27],[13,24],[6,26]],pink);r(11,5,10,3,gold);poly([[16,10],[19,15],[24,15],[20,19],[21,24],[16,21],[12,24],[13,19],[9,15],[14,15]],gold);break;
+  case 'ball':
+    ellipse(3,3,26,26,cream,'#c9bac5','#fff9e6');poly([[16,8],[22,13],[20,19],[12,19],[10,13]],lilacD);poly([[4,13],[9,13],[12,19],[8,23],[5,21]],lilacD);poly([[20,19],[26,16],[28,20],[24,25],[20,24]],lilacD);poly([[9,5],[15,4],[16,8],[10,12],[7,9]],lilacD);break;
+  case 'teddy':
+    ellipse(4,3,9,9,wood,woodDark,woodLight);ellipse(19,3,9,9,wood,woodDark,woodLight);ellipse(4,17,9,12,wood,woodDark,woodLight);ellipse(19,17,9,12,wood,woodDark,woodLight);ellipse(9,12,14,18,wood,woodDark,woodLight);ellipse(6,6,20,15,woodLight,wood,cream);ellipse(11,13,10,7,cream,'#d2a27d',cream);r(11,11,2,2,ink);r(19,11,2,2,ink);r(15,14,3,2,ink);r(11,20,10,3,pinkD);r(15,20,2,4,gold);break;
+  case 'bubbles':
+    f(9,14,13,15,blue,blueD,cream);f(8,11,15,5,lilac,lilacD,cream);r(12,19,7,5,cream);ellipse(3,3,9,9,'#acdcd7',blue,cream);ellipse(18,2,12,12,'#b7d9ed',lilac,cream);sparkle(21,5,cream);r(6,6,2,1,cream);break;
+  case 'house_cozy': case 'house_villa': case 'house_tree':
+    if(id==='house_tree'){f(13,15,6,15,wood,woodDark,woodLight);ellipse(0,3,32,22,green,greenD,'#b7d68c');r(12,24,3,5,woodDark);}
+    f(5,13,22,16,id==='house_villa'?'#d8c2f0':cream,'#ac8eb9',cream);
+    poly([[1,14],[16,2],[31,14],[29,17],[16,7],[3,17]],id==='house_villa'?lilacD:pinkD);
+    f(13,19,7,10,wood,woodDark,woodLight);f(7,16,6,6,blue,blueD,cream);f(21,16,5,6,blue,blueD,cream);r(16,24,1,1,gold);
+    if(id==='house_tree'){f(8,27,16,3,woodLight,woodDark);r(21,29,2,3,woodDark);} if(id==='house_villa'){f(22,6,5,6,wood,woodDark,woodLight);sparkle(29,4,gold);}break;
+  case 'post':
+    f(4,7,24,20,'#f0c46b','#c18b49',cream);poly([[5,9],[16,19],[27,9],[27,8],[5,8]],cream);line(6,25,12,19,woodDark);line(26,25,20,19,woodDark);ellipse(13,15,6,6,pink,pinkD,cream);sparkle(28,4,gold);break;
+  default:f(4,4,24,24,lilac,lilacD,cream);break;
+  }
+}
+
+function getItemPosition(id){
+  const fallback=ROOM_POS[id]; if(!fallback)return null;
+  const saved=state.roomLayout[id];
+  if(!saved || !Number.isFinite(saved.x) || !Number.isFinite(saved.y))return fallback.slice();
+  return [clamp(saved.x,0,100),clamp(saved.y,0,100),fallback[2]];
+}
+function clampItemPosition(el,x,y){
+  const room=$('roomItems'), w=room.clientWidth||1,h=room.clientHeight||1;
+  const mx=Math.min(49,(el.offsetWidth/2+3)/w*100),my=Math.min(49,(el.offsetHeight/2+3)/h*100);
+  return [clamp(x,mx,100-mx),clamp(y,my,100-my)];
+}
+function applyItemPosition(el,x,y,store=false){
+  const [nx,ny]=clampItemPosition(el,x,y);
+  el.style.left=nx+'%';el.style.top=ny+'%';
+  // Depth follows the vertical position. Selection temporarily brings the item forward.
+  const item=SHOP.find(it=>it.id===el.dataset.id);
+  el.style.zIndex=String(item?.id==='rug'?1:Math.round(ny));
+  if(store){state.roomLayout[el.dataset.id]={x:Math.round(nx*10)/10,y:Math.round(ny*10)/10};}
+  return [nx,ny];
+}
+function roomItem(id){return Array.from($('roomItems').children).find(el=>el.dataset.id===id);}
+function renderRoomItems(){
+  const wrap=$('roomItems');wrap.innerHTML='';
+  state.owned.forEach(id=>{
+    const item=SHOP.find(x=>x.id===id); if(!item||!ROOM_POS[id])return;
+    const pos=getItemPosition(id);
+    const el=document.createElement('button');el.type='button';el.className='room-item';el.dataset.id=id;
+    el.style.setProperty('--item-size','min('+pos[2]+'px, '+(pos[2]/5.6).toFixed(1)+'cqw)');
+    el.setAttribute('aria-label',(roomEditing?'Переместить: ':'Поиграть с предметом: ')+item.name);el.title=item.name;
+    el.appendChild(makeItemSprite(id));
+    el.addEventListener('pointerdown',e=>startItemDrag(e,el));
+    el.addEventListener('pointermove',handleItemDrag);
+    el.addEventListener('pointerup',finishItemDrag);
+    el.addEventListener('pointercancel',finishItemDrag);
+    el.addEventListener('lostpointercapture',finishItemDrag);
+    el.addEventListener('keydown',e=>{
+      if(!roomEditing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();selectRoomItem(id);
+      let x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+      if(e.key==='ArrowLeft')x-=3;if(e.key==='ArrowRight')x+=3;if(e.key==='ArrowUp')y-=3;if(e.key==='ArrowDown')y+=3;
+      applyItemPosition(el,x,y,true);saveState();
+    });
+    el.onclick=e=>{
+      e.stopPropagation();
+      if(roomEditing){if(suppressItemClick){suppressItemClick=false;return;}selectRoomItem(id);return;}
+      if(sleeping||interactionBusy){toast('Питомец сейчас занят, попробуй чуть позже.');return;}interactWithItem(item);
+    };
+    wrap.appendChild(el);applyItemPosition(el,pos[0],pos[1]);
+  });
+  if(roomEditing)selectRoomItem(selectedItemId);
+}
+function selectRoomItem(id){
+  const item=SHOP.find(it=>it.id===id),el=roomItem(id);
+  selectedItemId=item&&el?id:null;
+  Array.from($('roomItems').children).forEach(child=>{child.classList.toggle('selected',child.dataset.id===selectedItemId);child.setAttribute('aria-pressed',String(child.dataset.id===selectedItemId));});
+  $('itemPicker').value=selectedItemId||'';
+  $('resetItemBtn').disabled=!selectedItemId;
+}
+function setRoomEditing(on,id=null){
+  if(on&&!state.owned.some(x=>ROOM_POS[x])){toast('Сначала купи мебель, игрушку или украшение в магазине!');return;}
+  if(dragItem)finishItemDrag({pointerId:dragItem.pointerId});
+  roomEditing=on; selectedItemId=on?id:null;
+  $('room').classList.toggle('editing',on);$('editControls').classList.toggle('hidden',!on);
+  $('editRoomBtn').textContent=on?'✓ Закончить расстановку':'✥ Расставить вещи';
+  $('editRoomBtn').setAttribute('aria-pressed',String(on));
+  $('questNote').classList.toggle('hidden',on);
+  $('playBtn').disabled=on;
+  if(on){
+    const picker=$('itemPicker');picker.innerHTML='';const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выбери предмет';picker.appendChild(placeholder);
+    state.owned.filter(key=>ROOM_POS[key]).forEach(key=>{const pick=document.createElement('option');pick.value=key;pick.textContent=SHOP.find(it=>it.id===key).name;picker.appendChild(pick);});
+  }
+  renderRoomItems();
+  if(on){selectRoomItem(id); if(id)roomItem(id)?.focus({preventScroll:true});}
+  else{saveState();toast('Расстановка сохранена!');}
+}
+function startItemDrag(e,el){
+  if(!roomEditing||dragItem||e.button!==0)return;
+  selectRoomItem(el.dataset.id);suppressItemClick=false;
+  const box=$('roomItems').getBoundingClientRect();
+  const x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+  dragItem={el,pointerId:e.pointerId,x,y,startX:e.clientX,startY:e.clientY,offsetX:e.clientX-(box.left+x/100*box.width),offsetY:e.clientY-(box.top+y/100*box.height),moved:false};
+  try{el.setPointerCapture(e.pointerId);}catch(err){}
+}
+function handleItemDrag(e){
+  if(!dragItem||e.pointerId!==dragItem.pointerId||!roomEditing)return;
+  const d=dragItem;
+  if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<5)return;
+  d.moved=true;d.el.classList.add('dragging');
+  const box=$('roomItems').getBoundingClientRect();if(!box.width||!box.height)return;
+  applyItemPosition(d.el,(e.clientX-box.left-d.offsetX)/box.width*100,(e.clientY-box.top-d.offsetY)/box.height*100);
+  if(e.cancelable)e.preventDefault();
+}
+function finishItemDrag(e){
+  if(!dragItem||e.pointerId!==dragItem.pointerId)return;
+  const d=dragItem;dragItem=null;d.el.classList.remove('dragging');
+  if(d.moved){applyItemPosition(d.el,parseFloat(d.el.style.left),parseFloat(d.el.style.top),true);saveState();suppressItemClick=true;setTimeout(()=>suppressItemClick=false,250);}
+  try{if(d.el.hasPointerCapture(d.pointerId))d.el.releasePointerCapture(d.pointerId);}catch(err){}
+}
+function moveSelectedTo(e){
+  if(!roomEditing||!selectedItemId||dragItem||e.target.closest('.room-item'))return;
+  const el=roomItem(selectedItemId),box=$('roomItems').getBoundingClientRect();if(!el||!box.width||!box.height)return;
+  applyItemPosition(el,(e.clientX-box.left)/box.width*100,(e.clientY-box.top)/box.height*100,true);saveState();
+}
+function resetSelectedItem(){
+  if(!selectedItemId)return;const id=selectedItemId,el=roomItem(id),pos=ROOM_POS[id];
+  if(!el||!pos)return;delete state.roomLayout[id];applyItemPosition(el,pos[0],pos[1]);saveState();
+}
+function fitRoomItems(){
+  if(dragItem)return;
+  Array.from($('roomItems').children).forEach(el=>{const pos=getItemPosition(el.dataset.id);if(pos)applyItemPosition(el,pos[0],pos[1]);});
+}
+
+/* ================= PET BEHAVIOR ================= */
+const PET_TALK = [
+  {type:'question', ka:'როგორ ხარ?', tr:'рогор хар?', ru:'Как ты?'},
+  {type:'question', ka:'რა გქვია?', tr:'ра гквиа?', ru:'Как тебя зовут?'},
+  {type:'question', ka:'ვითამაშოთ?', tr:'витамашот?', ru:'Давай играть?'},
+  {type:'question', ka:'სად არის სახლი?', tr:'сад арис сахли?', ru:'Где дом?'},
+  {type:'exclaim', ka:'გამარჯობა!', tr:'гамарджоба!', ru:'Привет!'},
+  {type:'exclaim', ka:'მაგარია!', tr:'магариа!', ru:'Здорово!'},
+  {type:'exclaim', ka:'რა ლამაზია!', tr:'ра ламазиа!', ru:'Как красиво!'},
+  {type:'exclaim', ka:'მადლობა!', tr:'мадлоба!', ru:'Спасибо!'},
+  {type:'exclaim', ka:'მე ბედნიერი ვარ!', tr:'ме бедниери вар!', ru:'Я счастлив!'},
+  {type:'question', ka:'მშია...', tr:'мшиа...', ru:'Я проголодался...'}
+];
+
+function showSpeech(text){
+  const sp = $('speech');
+  sp.textContent = text;
+  sp.classList.remove('hidden');
+  clearTimeout(sp._timer);
+  sp._timer = setTimeout(()=>sp.classList.add('hidden'), 2200);
+}
+function petJump(){
+  const p = $('petWrap');
+  p.classList.remove('jump');
+  void p.offsetWidth;
+  p.classList.add('jump');
+  setTimeout(()=>p.classList.remove('jump'), 650);
+}
+let petFlip = 1;
+let interactionBusy = false;
+let interactionTimer = null;
+let interactionCursor = 0;
+
+function movePet(left,top){
+  const p=$('petWrap'),room=$('room');
+  const margin=room.clientWidth ? Math.min(35,(p.offsetWidth/2+8)/room.clientWidth*100) : 14;
+  p.style.left=clamp(left,margin,100-margin)+'%'; p.style.top=clamp(top,35,77)+'%';
+}
+function setPetPose(pose){
+  const c = $('petCanvas');
+  if(pose === 'sit') c.style.transform = 'scaleX('+petFlip+') translateY(10px) scaleY(.9)';
+  else if(pose === 'lie') c.style.transform = 'scaleX('+petFlip+') rotate(78deg) translateY(8px)';
+  else c.style.transform = 'scaleX('+petFlip+')';
+}
+function spawnPetPop(symbol, kind){
+  const el = document.createElement('div');
+  el.className = kind === 'note' ? 'note-pop' : 'heart-pop';
+  el.textContent = symbol;
+  el.style.left = '50%';
+  el.style.top = '18px';
+  $('petWrap').appendChild(el);
+  setTimeout(()=>el.remove(), 1300);
+}
+function actionForItem(item){
+  if(item.cat === 'furniture'){
+    if(['bed','sofa','rug','pillow'].includes(item.id)) return 'lie';
+    if(['chair','table'].includes(item.id)) return 'sit';
+    return 'admire';
+  }
+  if(item.cat === 'decor') return 'admire';
+  if(item.cat === 'tech') return item.id === 'radio' ? 'listen' : 'admire';
+  if(item.cat === 'clothes') return 'wear';
+  if(item.cat === 'joy') return item.id === 'ball' ? 'throw' : 'play';
+  if(item.cat === 'house') return 'rejoice';
+  if(item.cat === 'food') return 'eat';
+  return 'admire';
+}
+function interactNext(manual){
+  if(roomEditing) return;
+  if(!state.started || interactionBusy) {
+    if(manual && interactionBusy) toast('Питомец уже занят другим делом!');
+    return;
+  }
+  if(sleeping){ if(manual) showSpeech('💤 z-z-z...'); return; }
+  const owned = state.owned.map(id=>SHOP.find(x=>x.id===id)).filter(Boolean);
+  if(!owned.length){
+    if(manual) showSpeech('Сначала купи что-нибудь в магазине! · იყიდე რამე!');
+    return;
+  }
+  const item = owned[interactionCursor % owned.length];
+  interactionCursor++;
+  interactWithItem(item);
+}
+function interactWithItem(item){
+  if(interactionBusy || roomEditing) return;
+  interactionBusy = true;
+  const p = $('petWrap');
+  const action = actionForItem(item);
+  const pos = getItemPosition(item.id);
+  const displayed=roomItem(item.id);if(pos&&displayed){pos[0]=parseFloat(displayed.style.left)||pos[0];pos[1]=parseFloat(displayed.style.top)||pos[1];}
+  if(pos){
+    const old = parseFloat(p.style.left || '40');
+    movePet(pos[0],Math.min(72,Math.max(38,pos[1]-1)));
+    petFlip = pos[0] < old ? -1 : 1;
+    setPetPose('normal');
+    p.classList.add('walk');
+    setTimeout(()=>p.classList.remove('walk'), 1900);
+  }
+  const itemEl = document.querySelector('.room-item[data-id="'+item.id+'"]');
+  const phrases = {
+    sit:['დავჯდები!','Сяду на «'+item.name+'»'],
+    lie:['დავისვენებ...','Полежу на «'+item.name+'»'],
+    admire:['რა ლამაზია!','Любуюсь: '+item.name],
+    throw:['გადააგდე!','Кидаю мяч!'],
+    play:['ვითამაშოთ!','Играю с «'+item.name+'»'],
+    wear:['მომწონს!','Примеряю «'+item.name+'»'],
+    listen:['ვუსმენ...','Слушаю радио'],
+    rejoice:['მაგარია!','Радуюсь новому дому!'],
+    eat:['ნამ-ნამ!','Ням-ням!']
+  };
+  const phrase = phrases[action] || phrases.admire;
+  setTimeout(()=>{
+    showSpeech(phrase[0]+' · '+phrase[1]);
+    if(action === 'sit'){
+      setPetPose('sit'); petJump(); sfx('pet');
+    } else if(action === 'lie'){
+      sleeping = true;
+      const ch = getChar();
+      drawCharacter($('petCanvas'), ch.id, 'sleep');
+      $('moodBadge').textContent = '💤';
+      const z = document.createElement('div'); z.className='zzz'; z.textContent='z Z';
+      p.appendChild(z); setTimeout(()=>z.remove(), 2800);
+      sfx('pet');
+    } else if(action === 'throw'){
+      if(itemEl) itemEl.classList.add('fly');
+      spawnPetPop(item.icon, 'heart');
+      setTimeout(()=>spawnPetPop('✨','heart'), 260);
+      petJump(); sfx('pet');
+    } else if(action === 'wear'){
+      const worn = document.createElement('div');
+      worn.className='worn-item'; worn.textContent=item.icon;
+      p.appendChild(worn); setTimeout(()=>worn.remove(), 3000);
+      petJump(); sfx('pet');
+    } else if(action === 'listen'){
+      spawnPetPop('🎵','note'); setTimeout(()=>spawnPetPop('🎶','note'), 280);
+      setPetPose('normal'); sfx('pet');
+    } else {
+      if(itemEl) itemEl.classList.add('react');
+      spawnPetPop('💖','heart');
+      petJump(); sfx('pet');
+    }
+    if(itemEl) setTimeout(()=>itemEl.classList.remove('react','fly'), 1300);
+    state.joy = clamp(state.joy + 1, 0, 100);
+    saveState(); updateMoodUI();
+  }, pos ? 1900 : 350);
+  setTimeout(()=>{
+    sleeping = false;
+    $('moodBadge').textContent = state.joy < 35 ? '😢' : '😊';
+    setPetPose('normal');
+    p.classList.remove('walk');
+    interactionBusy = false;
+    refreshAll();
+  }, pos ? 5200 : 3800);
+}
+
+function startPetLoop(){
+  if(!petTimer) petTimer = setInterval(petTick, 2800);
+  if(!interactionTimer) interactionTimer = setInterval(()=>{
+    if(document.hidden) return;
+    if(document.querySelector('.modal:not(.hidden)')) return;
+    if(!interactionBusy && !sleeping) interactNext(false);
+  }, 10500);
+}
+
+function petSayRandom(){
+  const line = PET_TALK[Math.floor(Math.random()*PET_TALK.length)];
+  const mark = line.type === 'question' ? '❓ ' : '✨ ';
+  showSpeech(mark + line.tr + ' · ' + line.ru);
+}
+function petCelebrate(){
+  const p = $('petWrap');
+  p.classList.add('walk');
+  petJump();
+  spawnPetPop('💖','heart');
+  setTimeout(()=>{ petJump(); spawnPetPop('🎉','heart'); }, 430);
+  setTimeout(()=>{ spawnPetPop('✨','note'); p.classList.remove('walk'); }, 750);
+  showSpeech('მაგარია! · магариа! · Ура!');
+}
+function petWelcomeBack(){
+  if(!state.started || interactionBusy || roomEditing) return;
+  const p = $('petWrap');
+  sleeping = false;
+  const oldZ = p.querySelector('.zzz');
+  if(oldZ) oldZ.remove();
+  petFlip = 1;
+  p.style.left = '48%';
+  p.style.top = '58%';
+  setPetPose('normal');
+  setTimeout(()=>{
+    petJump();
+    spawnPetPop('💛','heart');
+    setTimeout(()=>spawnPetPop('💖','heart'), 260);
+    showSpeech('მე მოგენატრე! · ме могенатре! · Я скучал!');
+  }, 420);
+}
+function petTick(){
+  if(!state.started || roomEditing) return;
+  if(sleeping || interactionBusy) return;
+  if(document.hidden || document.querySelector('.modal:not(.hidden)')) return;
+  const p = $('petWrap');
+  const roll = Math.random();
+
+  if(roll < .11){
+    sleeping = true;
+    p.classList.remove('walk');
+    $('moodBadge').textContent='💤';
+    const ch=getChar(); drawCharacter($('petCanvas'), ch.id, 'sleep');
+    const z = document.createElement('div');
+    z.className='zzz'; z.textContent='z Z'; p.appendChild(z);
+    setTimeout(()=>{
+      sleeping = false;
+      if(z.parentNode) z.remove();
+      updateMoodUI();
+      showSpeech('გამარჯობა! · гамарджоба! · Я проснулся!');
+    }, 5200);
+    return;
+  }
+  if(roll < .21 && state.joy < 55){
+    petMood='sad'; updateMoodUI();
+    showSpeech('მოწყენილი ვარ... · мочвенили вар... · Мне грустно...');
+    setTimeout(()=>updateMoodUI(), 4200);
+    return;
+  }
+  if(roll < .37){
+    petSayRandom();
+    return;
+  }
+  if(roll < .58){
+    const left = 8 + Math.random()*82;
+    const top = 50 + Math.random()*17;
+    const old = parseFloat(p.style.left || '40');
+    movePet(left,top);
+    petFlip = left < old ? -1 : 1;
+    setPetPose('normal');
+    p.classList.add('walk');
+    setTimeout(()=>p.classList.remove('walk'), 1900);
+    if(Math.random() > .55) petSayRandom();
+    return;
+  }
+  if(roll < .74){
+    petJump();
+    if(Math.random() > .45) petSayRandom();
+    return;
+  }
+  if(roll < .88){
+    petCelebrate();
+    return;
+  }
+  if(roll < .96){
+    petSayRandom();
+    return;
+  }
+  petJump();
+}
+function petPet(){
+  if(roomEditing) return;
+  ensureAudio();
+  if(sleeping){ showSpeech('💤 z-z-z...'); return; }
+  sfx('pet');
+  petJump();
+  const earnedJoy = state.joy < 100 ? 1 : 0;
+  state.joy = clamp(state.joy+earnedJoy,0,100);
+  saveState();
+  refreshAll();
+  const heart = document.createElement('div');
+  heart.className='heart-pop'; heart.textContent=Math.random()>.5?'💛':'💖';
+  heart.style.left = '50%'; heart.style.top = '10px';
+  $('petWrap').appendChild(heart);
+  setTimeout(()=>heart.remove(),1000);
+  const line = PET_TALK[Math.floor(Math.random()*PET_TALK.length)];
+  showSpeech(line.tr+' · '+line.ru);
+}
+
+/* ================= LESSONS ================= */
+function getNextLesson(){
+  for(let i=0;i<100;i++) if(!state.completed.includes(i)) return i;
+  return 99;
+}
+function isUnlocked(i){
+  return i>=0 && i<LESSONS.length && (i===0 || state.completed.includes(i) || state.completed.includes(i-1));
+}
+let modalTrigger = null;
+function showModal(id){
+  if(!document.querySelector('.modal:not(.hidden)')) modalTrigger = document.activeElement;
+  $(id).classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  scrollModal(id);
+}
+function scrollModal(id='lessonModal'){
+  const panel = $(id).querySelector('.modal-inner');
+  panel.scrollTop = 0;
+}
+function closeModal(id){
+  $(id).classList.add('hidden');
+  stopSpeech();
+  if(!document.querySelector('.modal:not(.hidden)')){
+    document.body.classList.remove('modal-open');
+    if(modalTrigger && typeof modalTrigger.focus==='function') modalTrigger.focus({preventScroll:true});
+    modalTrigger=null;
+  }
+}
+function showLessonView(view){
+  ['lessonMapView','studyView','quizView','postView','quizDone'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
+  scrollModal();
+}
+function openLessons(){
+  if(roomEditing)setRoomEditing(false);
+  showModal('lessonModal');
+  // Allow the child to resume a partly completed lesson after returning to the room.
+  if(currentLesson!==null && !lessonFinished && (!$('studyView').classList.contains('hidden') || !$('quizView').classList.contains('hidden') || !$('postView').classList.contains('hidden'))) return;
+  showMap();
+}
+function showMap(){
+  stopSpeech();
+  currentLesson=null;
+  showLessonView('lessonMapView');
+  $('lessonModalTitle').textContent = 'Уроки грузинского';
+  renderLessonGrid();
+}
+function lessonWords(lesson){
+  const start = (lesson.offset*2) % lesson.items.length;
+  return lesson.items.slice(start,start+2);
+}
+function renderLessonGrid(){
+  const grid=$('lessonGrid');
+  if(!grid) return;
+  // Avoid replacing focused controls when restaurant/game animations refresh the UI.
+  const signature=state.completed.join(',');
+  if(grid.dataset.progress===signature && grid.children.length) return;
+  grid.dataset.progress=signature;
+  grid.innerHTML='';
+  const next=getNextLesson();
+  const allDone=state.completed.length>=LESSONS.length;
+  $('nextLessonInfo').textContent=allDone ? 'Все 100 уроков пройдены! Можно повторять.' : 'Урок '+(next+1)+' · '+GROUPS[LESSONS[next].group].title+(isPostalLesson(next)?' · ✉ Мини-игра':'');
+  $('startNextLesson').textContent=allDone?'Повторить урок 1':'Начать урок '+(next+1);
+  $('startNextLesson').onclick=()=>startLesson(allDone?0:next);
+  GROUPS.forEach((g,gi)=>{
+    const group=document.createElement('section'); group.className='lesson-group';
+    const heading=document.createElement('h3');
+    heading.textContent=g.title;
+    const count=document.createElement('span'); count.textContent=state.completed.filter(i=>LESSONS[i]?.group===gi).length+' / '+g.count;
+    heading.appendChild(count); group.appendChild(heading);
+    const row=document.createElement('div'); row.className='lesson-group-grid';
+    LESSONS.filter(l=>l.group===gi).forEach(l=>{
+      const i=l.id, done=state.completed.includes(i), unlocked=isUnlocked(i);
+      const cell=document.createElement('button'); cell.type='button';
+      cell.className='lesson-cell '+(done?'done':unlocked?'next':'locked')+(isPostalLesson(i)?' post-lesson':'');
+      cell.disabled=!unlocked;
+      const n=document.createElement('span'); n.textContent=i+1; cell.appendChild(n);
+      const mark=document.createElement('span'); mark.className='cell-mark'; mark.textContent=done?'✓':isPostalLesson(i)?'✉':unlocked?'▶':'🔒'; cell.appendChild(mark);
+      const kind=(l.offset<5?'Новые слова':'Повторение')+(isPostalLesson(i)?' · Почта питомца':'');
+      cell.setAttribute('aria-label','Урок '+(i+1)+', '+g.title+', '+kind+(done?', пройден':unlocked?'':' — закрыт'));
+      cell.title=kind+' · '+lessonWords(l).map(x=>x.ru).join(', ');
+      cell.onclick=()=>startLesson(i);
+      row.appendChild(cell);
+    });
+    group.appendChild(row); grid.appendChild(group);
+  });
+}
+// All words are supplied by the existing game vocabulary; the same two are studied and tested.
+function isPostalLesson(index){return (index+1)%3===0;}
+function startLesson(index){
+  if(!isUnlocked(index)) return;
+  stopSpeech();
+  currentLesson=index; lessonFinished=false;
+  qIndex=0; qResults=[]; qLocked=false; isRetry=false;
+  retryQuestions=[]; firstPassCorrect=0; quizMistakes=0;
+  const lesson=LESSONS[index];
+  studyItems=lessonWords(lesson);
+  postalLesson=isPostalLesson(index); postPairs=[]; postLetters=[]; postAddresses=[]; postSelected=null; postMatched=new Set(); postMistakes=new Set(); postFirstCorrect=0;
+  currentQuestions=buildQuestions(studyItems,lesson.items).slice(0,postalLesson?4:6);baseQuestionCount=currentQuestions.length;
+  $('quizStage').textContent=postalLesson?'2 из 3 · Тест':'2 из 2 · Тест';
+  const repeating=lesson.offset>=5 || state.completed.includes(index);
+  $('lessonModalTitle').textContent='Урок '+(index+1)+' · '+GROUPS[lesson.group].title;
+  $('studyStage').textContent='1 из '+(postalLesson?3:2)+' · '+(repeating?'Повторение':'Знакомство');
+  $('studyHeading').textContent=repeating?'Вспомни эти два слова!':'Запомни два новых слова!';
+  $('studyDesc').textContent=repeating?'Прочитай слова ещё раз, а затем проверь себя в тесте.':'Сначала прочитай перевод и произношение. Повтори каждое слово вслух, когда будешь готов — начни тест.';
+  if(postalLesson)$('studyDesc').textContent+=' В конце тебя ждёт «Почта питомца»!';
+  const cards=$('studyCards'); cards.innerHTML='';
+  studyItems.forEach((item,i)=>{
+    const card=document.createElement('div'); card.className='study-card';
+    const icon=document.createElement('span'); icon.className='study-icon'; icon.textContent=studyIcon(item,lesson.group); icon.setAttribute('aria-hidden','true');
+    const ru=document.createElement('div'); ru.className='study-ru'; ru.textContent=item.ru;
+    const tr=document.createElement('div'); tr.className='study-tr'; tr.textContent=translit(item.ka);
+    const ka=document.createElement('div'); ka.className='study-ka'; ka.lang='ka'; ka.textContent=item.ka;
+    const btn=document.createElement('button'); btn.className='speak-btn'; btn.type='button'; btn.textContent='🔊 Послушать'; btn.onclick=()=>speechSay(item.ka);
+    card.append(icon,ru,tr,ka,btn); cards.appendChild(card);
+  });
+  showLessonView('studyView');
+}
+const STUDY_ICONS=[['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'],['11','12','13','14','15','16','17','18','19','20'],['🔴','🔵','🟢','🟡','⚫','⚪','🌸','🟠','🟣','🟤'],['👩','👨','👧','👦','👵','👴','👨‍👩‍👧‍👦','👦','👧','🤝'],['🐕','🐈','🐦','🐟','🐴','🐄','🐇','🐻','🐺','🐷'],['🍞','💧','🍎','🧀','🥛','🍐','🍚','🥚','🥩','🍬'],['☀️','🌙','⭐','🌳','🌼','🌊','⛰️','☁️','🌧️','❄️'],['👋','👋','🙏','🤲','👍','🙅','🌅','🌙','💬','😊']];
+function studyIcon(item,group){return STUDY_ICONS[group]?.[GROUPS[group].items.indexOf(item)] || '💬';}
+function shuffle(items){
+  const out=items.slice();
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+  return out;
+}
+function buildQuestions(items,pool){
+  let [a,b]=shuffle(items); b=b||a;
+  const order=[[a,'ka-ru'],[b,'ka-ru'],[a,'ru-ka'],[b,'ru-ka'],[a,'ru-ka'],[b,'ka-ru']];
+  return order.map(([item,type])=>makeQuestion(item,type,pool));
+}
+function makeQuestion(item,type,pool){
+  const isKaRu=type==='ka-ru';
+  const georgianTr=translit(item.ka);
+  const value=x=>isKaRu?x.ru:translit(x.ka);
+  const correct=value(item);
+  const options=[correct];
+  // Include the second studied word as a plausible distractor where possible.
+  for(const x of [...studyItems.filter(x=>x!==item),...shuffle(pool)]){
+    const candidate=value(x);
+    if(candidate && !options.includes(candidate)) options.push(candidate);
+    if(options.length===4) break;
+  }
+  return {item,type,prompt:isKaRu?'Что означает это слово?':'Как сказать это по-грузински?',word:isKaRu?georgianTr:item.ru,correct,isKaRu,options:shuffle(options),georgian:item.ka,translit:georgianTr};
+}
+function beginQuiz(){
+  if(currentLesson===null || lessonFinished) return;
+  stopSpeech(); showLessonView('quizView'); renderQuestion();
+}
+function renderQuestion(){
+  const q=currentQuestions[qIndex]; if(!q) return;
+  stopSpeech(); qLocked=false;
+  $('quizTitle').textContent=isRetry?'Повторяем ошибки':'Проверь себя';
+  $('quizProgress').textContent=(isRetry?'Повторение ':'Вопрос ')+(qIndex+1)+' / '+currentQuestions.length;
+  $('qPrompt').textContent=q.prompt;
+  $('qWord').textContent=q.word;
+  $('qTranslit').textContent=q.isKaRu?q.georgian:'Выбери вариант произношения';
+  $('feedback').textContent=''; $('feedback').className='feedback';
+  $('nextQBtn').classList.add('hidden');
+  // Reverse questions must not play the correct answer before the child selects it.
+  $('speakWord').classList.toggle('hidden',!q.isKaRu);
+  $('speakWord').onclick=()=>speechSay(q.georgian);
+  const dots=$('quizDots'); dots.innerHTML='';
+  currentQuestions.forEach((_,i)=>{
+    const d=document.createElement('span'); d.className='dot';
+    if(qResults[i]===true) d.classList.add('ok');
+    if(qResults[i]===false) d.classList.add('bad');
+    if(i===qIndex) d.classList.add('current');
+    dots.appendChild(d);
+  });
+  const wrap=$('options'); wrap.innerHTML='';
+  q.options.forEach(opt=>{
+    const b=document.createElement('button'); b.className='option'; b.type='button'; b.dataset.value=opt; b.textContent=opt;
+    if(!q.isKaRu) b.classList.add('translit-option');
+    b.onclick=()=>answer(b,opt,q); wrap.appendChild(b);
+  });
+  scrollModal();
+}
+function answer(btn,opt,q){
+  if(qLocked || lessonFinished || currentQuestions[qIndex]!==q) return;
+  qLocked=true;
+  const good=opt===q.correct; qResults[qIndex]=good;
+  if(good && !isRetry) firstPassCorrect++;
+  if(!good){quizMistakes++;retryQuestions.push({item:q.item,type:q.type});}
+  $('options').querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.value===q.correct)b.classList.add('correct');});
+  if(!good){btn.classList.add('wrong');sfx('wrong');}else{sfx('correct');}
+  const fb=$('feedback');
+  fb.textContent=good?'Верно! '+q.translit+' — '+q.item.ru+' ✨':'Ничего страшного! '+q.translit+' — '+q.item.ru+'. Повторим ещё раз.';
+  fb.className='feedback '+(good?'good':'bad');
+  $('speakWord').classList.remove('hidden');
+  const next=$('nextQBtn'); next.classList.remove('hidden');
+  next.textContent=qIndex===currentQuestions.length-1?(retryQuestions.length?'Повторить ошибки':postalLesson?'Открыть мини-игру ✉':'Завершить урок'):'Дальше';
+  const dot=$('quizDots').children[qIndex];if(dot){dot.classList.remove('current');dot.classList.add(good?'ok':'bad');}
+  if(window.matchMedia('(max-width:680px), (max-height:520px)').matches) next.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function nextQuestion(){
+  if(!qLocked || lessonFinished) return;
+  qLocked=false;
+  if(qIndex+1<currentQuestions.length){qIndex++;renderQuestion();return;}
+  if(retryQuestions.length){
+    const missed=retryQuestions; retryQuestions=[]; isRetry=true; qIndex=0; qResults=[];
+    currentQuestions=shuffle(missed).map(x=>makeQuestion(x.item,x.type,LESSONS[currentLesson].items));
+    renderQuestion(); return;
+  }
+  if(postalLesson){openPostalGame();return;}
+  finishLesson();
+}
+function finishLesson(){
+  if(lessonFinished || currentLesson===null || (postalLesson && (!postPairs.length||postMatched.size!==postPairs.length))) return;
+  lessonFinished=true; stopSpeech();
+  const id=currentLesson;
+  if(!state.completed.includes(id)){state.completed.push(id);state.completed.sort((a,b)=>a-b);}
+  state.coins+=10; state.joy=clamp(state.joy+1,0,100);saveState();sfx('complete');
+  $('lessonResult').textContent='С первого раза: '+(firstPassCorrect+postFirstCorrect)+' из '+(baseQuestionCount+postPairs.length)+'. '+(quizMistakes?'Все ошибки исправлены!':'Все ответы верные!')+(postalLesson?' Почта доставлена!':'');
+  $('lessonRecap').textContent=studyItems.map(x=>translit(x.ka)+' — '+x.ru).join(' · ');
+  const allDone=state.completed.length>=LESSONS.length;
+  const nextIndex=getNextLesson(), nextBtn=$('nextLessonBtn');
+  nextBtn.classList.toggle('hidden',allDone);
+  nextBtn.textContent='Следующий урок · '+(nextIndex+1)+' →'; nextBtn.onclick=()=>startLesson(nextIndex);
+  showLessonView('quizDone'); refreshAll(); showSpeech('მაგარია! · Здорово!');
+}
+function openPostalGame(){
+  if(!postalLesson || lessonFinished || currentLesson===null)return;
+  if(!postPairs.length){
+    postPairs=studyItems.slice();
+    const prev=state.completed.filter(i=>i<currentLesson).sort((a,b)=>b-a);
+    for(const i of prev){const candidate=lessonWords(LESSONS[i]).find(x=>!postPairs.some(p=>p.ka===x.ka||p.ru===x.ru||translit(p.ka)===translit(x.ka)));if(candidate){postPairs.push(candidate);break;}}
+    postLetters=shuffle(postPairs);postAddresses=shuffle(postPairs);
+    drawItemSprite($('postEmblem'),'post');
+    $('postFeedback').textContent='Выбери первое письмо.';
+  }
+  showLessonView('postView');renderPostalBoard();
+}
+function renderPostalBoard(){
+  const left=$('postLetters'),right=$('postAddresses');left.innerHTML='';right.innerHTML='';
+  const makeCard=(item,kind)=>{
+    const b=document.createElement('button');b.type='button';b.className='post-card '+kind;b.dataset.key=item.ka;
+    const matched=postMatched.has(item.ka);b.disabled=matched;
+    b.classList.toggle('matched',matched);b.classList.toggle('selected',kind==='letter'&&postSelected===item.ka);
+    b.setAttribute('aria-pressed',String(kind==='letter'&&postSelected===item.ka));
+    b.textContent=(kind==='letter'?translit(item.ka):item.ru)+(matched?' ✓':'');
+    b.onclick=()=>kind==='letter'?selectLetter(item.ka):deliverLetter(item.ka,b);
+    return b;
+  };
+  postLetters.forEach(it=>left.appendChild(makeCard(it,'letter')));
+  postAddresses.forEach(it=>right.appendChild(makeCard(it,'address')));
+  $('postCount').textContent=postMatched.size+' из '+postPairs.length+' доставлено';
+  $('postMeter').style.width=(postMatched.size/postPairs.length*100)+'%';
+  $('postFinish').classList.toggle('hidden',postMatched.size!==postPairs.length);
+}
+function selectLetter(key){
+  if(!postPairs.some(x=>x.ka===key)||postMatched.has(key)||lessonFinished)return;
+  postSelected=key;$('postFeedback').textContent='Теперь выбери перевод справа.';renderPostalBoard();
+}
+function deliverLetter(key,button){
+  if(lessonFinished||postMatched.has(key)||!postPairs.some(x=>x.ka===key))return;
+  const fb=$('postFeedback');
+  if(!postSelected){fb.textContent='Сначала выбери письмо слева.';return;}
+  if(key!==postSelected){
+    quizMistakes++;postMistakes.add(postSelected);sfx('wrong');
+    fb.textContent='Письмо не туда! Попробуй другой адрес.';
+    if(button){button.classList.remove('flash-wrong');void button.offsetWidth;button.classList.add('flash-wrong');}
+    return;
+  }
+  if(!postMistakes.has(key))postFirstCorrect++;
+  postMatched.add(key);postSelected=null;sfx('correct');
+  const item=postPairs.find(x=>x.ka===key);
+  fb.textContent=postMatched.size===postPairs.length?'Вся почта доставлена! Молодец!':'Верно! '+translit(item.ka)+' — '+item.ru+'. Следующее письмо!';
+  renderPostalBoard();
+}
+function openNextLesson(){if(roomEditing)setRoomEditing(false);showModal('lessonModal');startLesson(getNextLesson());}
+
+/* ================= SHOP ================= */
+function openShop(){
+  if(roomEditing)setRoomEditing(false);
+  showModal('shopModal');
+  renderShopTabs();
+  renderShop();
+}
+function renderShopTabs(){
+  const wrap = $('shopTabs');
+  wrap.innerHTML='';
+  CATS.forEach(c=>{
+    const b = document.createElement('button');
+    b.className='tab-btn'+(shopFilter===c[0]?' active':'');
+    b.textContent=c[1];
+    b.onclick=()=>{ shopFilter=c[0]; renderShopTabs(); renderShop(); };
+    wrap.appendChild(b);
+  });
+}
+function renderShop(){
+  const wrap=$('shopGrid');wrap.innerHTML='';
+  const items=SHOP.filter(it=>shopFilter==='all'||it.cat===shopFilter);
+  items.forEach(it=>{
+    const owned=state.owned.includes(it.id), canBuy=!owned&&state.coins>=it.price;
+    const card=document.createElement('div');card.className='shop-item'+(owned?' owned':'');
+    const tile=document.createElement('div');tile.className='sprite-tile';tile.appendChild(makeItemSprite(it.id));
+    const title=document.createElement('h4');title.textContent=it.name;
+    const desc=document.createElement('p');desc.textContent=it.desc;
+    const price=document.createElement('div');price.className='shelf-price';
+    const coin=document.createElement('span');coin.className='coin-dot';coin.setAttribute('aria-hidden','true');
+    const cost=document.createElement('span');cost.textContent=String(it.price);
+    const joy=document.createElement('span');joy.className='joy-price';joy.textContent='♥ +'+it.joy;
+    price.append(coin,cost,joy);card.append(tile,title,desc,price);
+    const btn=document.createElement('button');btn.className='btn '+(canBuy?'primary':'ghost');
+    if(owned&&ROOM_POS[it.id]){btn.textContent='✓ Расставить';btn.onclick=()=>{closeModal('shopModal');setRoomEditing(true,it.id);};}
+    else{btn.textContent=owned?'Куплено':canBuy?'Купить':'Не хватает';btn.disabled=owned||!canBuy;btn.onclick=()=>buyItem(it);}
+    card.appendChild(btn);wrap.appendChild(card);
+  });
+}
+function buyItem(it){
+  if(state.owned.includes(it.id)) return;
+  if(state.coins < it.price){ toast('Не хватает грузинчиков. Проходи уроки!'); return; }
+  state.coins -= it.price;
+  if(it.cat === 'food'){
+    state.joy = clamp(state.joy + (it.joy||10), 0, 100);
+    toast('+'+it.joy+' к радости! Ням-ням!');
+    showSpeech('ნამ-ნამ! · '+it.name+' — вкусно!');
+    petJump(); spawnPetPop(it.icon,'heart'); sfx('buy');
+  } else {
+    state.owned.push(it.id);
+    state.joy = clamp(state.joy + (it.joy||5), 0, 100);
+    if(it.cat === 'house'){
+      toast('Новый дом! '+it.name+' 🎉');
+      showSpeech('მადლობა! · Спасибо за дом!');
+    } else {
+      toast('Куплено: '+it.name);
+      showSpeech('მაგარია! · Как здорово!');
+    }
+    sfx('buy');
+  }
+  saveState();
+  refreshAll();
+  renderShop();
+}
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 2100);
+}
+
+/* ================= INIT / EVENTS ================= */
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildCharGrid();
+  if(state.started && state.characterId){
+    $('continueBtn').classList.remove('hidden');
+    $('continueBtn').textContent = 'Продолжить с '+getChar().name;
+  }
+  $('startBtn').onclick = startGame;
+  $('continueBtn').onclick = showGame;
+  $('lessonBtn').onclick = openLessons;
+  $('shopBtn').onclick = openShop;
+  $('playBtn').onclick = ()=> interactNext(true);
+  $('petWrap').onclick = petPet;
+  $('muteBtn').onclick = ()=>{ state.muted = !state.muted; saveState(); updateMute(); };
+  $('resetBtn').onclick = ()=>{
+    if(confirm('Начать приключение заново? Весь прогресс и грузинчики исчезнут.')){
+      try{localStorage.removeItem('gruzini_save_v1');}catch(e){}
+      location.reload();
+    }
+  };
+  $('nextQBtn').onclick = nextQuestion;
+  $('beginQuizBtn').onclick = beginQuiz;
+  $('postFinish').onclick=finishLesson;
+  $('editRoomBtn').onclick=()=>setRoomEditing(!roomEditing);
+  $('editDoneBtn').onclick=()=>setRoomEditing(false);
+  $('resetItemBtn').onclick=resetSelectedItem;
+  $('itemPicker').onchange=()=>selectRoomItem($('itemPicker').value);
+  $('roomItems').addEventListener('click',moveSelectedTo);
+  window.addEventListener('resize',fitRoomItems);
+  if('ResizeObserver' in window)new ResizeObserver(fitRoomItems).observe($('roomItems'));
+  document.querySelectorAll('[data-map]').forEach(b=>b.onclick=showMap);
+  $('petWrap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();petPet();}});
+  document.querySelectorAll('[data-close]').forEach(b=>{
+    b.onclick = ()=>closeModal(b.dataset.close);
+  });
+  document.querySelectorAll('.modal').forEach(m=>{
+    m.addEventListener('click', e=>{ if(e.target===m && m.id!=='lessonModal') closeModal(m.id); });
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){
+      if(roomEditing)setRoomEditing(false);
+      document.querySelectorAll('.modal:not(.hidden)').forEach(m=>closeModal(m.id));
+    }
+  });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ window.__gruzHiddenAt = Date.now(); }
+    else if(state.started && Date.now() - (window.__gruzHiddenAt||0) > 2500){
+      setTimeout(petWelcomeBack, 550);
+    }
+  });
+});
+</script>
+</body>
+</html>
